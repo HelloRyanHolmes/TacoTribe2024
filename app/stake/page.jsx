@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { useAccount } from 'wagmi';
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import StakeTemplate from "../../components/UI/template/stakeTemplate";
+const StakeTemplate = dynamic(() => import("../../components/UI/template/stakeTemplate"));
 
 import StakeSwitcher from "../../components/UI/Staking/stakeSwitcher";
 
 
-const banner = "/art/projectImages/staking/banner.png";
+const banner = "/fast/v1/stake.webp";
 
 const taco1 = "/art/projectImages/staking/StakingDappArt.png"
 
@@ -19,7 +20,7 @@ const stakeDown = "/art/projectImages/staking/Blue-Button-DOWN.png"
 const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
 const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
 
-const error = "/art/ui/oops.png"
+const error = "/fast/v1/ui/oops.webp"
 
 // const switchUp = "/art/projectImages/staking/gREEN_bUTTON.png"
 // const switchDown = "/art/projectImages/staking/gREEN_Button_DOWN.png"
@@ -42,7 +43,7 @@ export default function Stake() {
     <div className="min-h-screen overflow-x-hidden bg-amber-50">
 
       <div className="relative mx-auto w-full max-w-[1920px] px-4 pt-20">
-        <Image width={1920} height={1080} src={banner} alt="Stake Tacos" className="h-auto w-full" />
+        <Image width={1920} height={1080} priority src={banner} alt="Stake Tacos" className="h-auto w-full" />
       </div>
 
       {!isConnected && isClient && <div className=" min-h-screen">

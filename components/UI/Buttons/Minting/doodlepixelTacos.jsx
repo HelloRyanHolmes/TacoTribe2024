@@ -1,5 +1,6 @@
 "use client"
 
+import useMintInfo from "./useMintInfo"
 import MintArtwork from "./MintArtwork";
 import { ethers } from "ethers"
 import Image from 'next/image'
@@ -7,11 +8,9 @@ import Swal from 'sweetalert2'
 import { contractAdds } from "../../../../utils/contractAdds"
 import abi from "../../../../utils/newAbis/pixelDoodleabi"
 
-import { useState, useEffect } from 'react'
-
+import { useState } from 'react'
 
 import { useGlobalContext } from "../../../../context/MainContext"
-
 
 const error = "/art/ui/oops.png"
 
@@ -55,20 +54,8 @@ export async function doodledPixelTacoMintSetup(address) {
 export default function DoodlePixelMint() {
 
     const { address, isConnected } = useAccount()
+    const { supply } = useMintInfo(contractAdds.pixelDoodle)
     const { setLoader } = useGlobalContext();
-    const [supply, setSupply] = useState(0)
-
-    async function fetchSupply(){
-        try{
-            const contract = await doodledPixelTacoMintSetup();
-
-            setSupply(Number(await contract.totalSupply()));
-        }
-        catch(err){
-            setTimeout(fetchSupply, 1000);
-            console.log(err);
-        }
-    }
 
     async function mint() {
         setLoader(true);
@@ -111,11 +98,6 @@ export default function DoodlePixelMint() {
         }
         setLoader(false);
     }
-
-    useEffect(()=>{
-        fetchSupply();
-
-    },[])
 
     return (
         <>

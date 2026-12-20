@@ -1,9 +1,9 @@
 import CollectionArt from "../CollectionArt";
 import { contractAdds } from "../../../utils/contractAdds"
 import raffleabi from "../../../utils/newAbis/raffleabi"
-import erc721abi from "../../../utils/newAbis/erc721abi"
+import useCollectionName from "../useCollectionName"
 import erc20abi from "../../../utils/newAbis/erc20abi"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import {useAccount} from "wagmi"
 import {ethers} from "ethers"
@@ -11,37 +11,18 @@ import { InfinitySpin, MutatingDots } from "react-loader-spinner"
 
 export default function RaffleFetcher({data, number}){
 
-    const [name, setName] = useState("");
-    const[contractAdd, setContractAdd] = useState("");
-    const[tokenId, setTokenId] = useState(null);
-    const [amount, setAmount] = useState(1);
-    const [ticketsSold, setTicketsSold] = useState(0);
-    const [entrants, setEntrants] = useState(0);
-    const [winner, setWinner] = useState("");
-    const [itemExists, setItemExists] = useState(false);
-    const [limitPerWallet, setLimitPerWallet] = useState(0);
-    const [limit, setLimit] = useState(0);
-    const [holding, setHolding] = useState(0);
-    const [link, setLink] = useState("");
-
-    useEffect(()=>{
-        setContractAdd(data[0]);
-        setERC721(data[0])
-        setTokenId(String(data[1]));
-        setEntrants(Number(data[2]));
-        setTicketsSold(Number(data[3]));
-        setLimit(Number(data[4]));
-        setHolding(Number(data[5]));
-        setLimitPerWallet(Number(data[6]));
-        setPrice(String(ethers.utils.formatEther(String(data[7]))))
-        setLink(data[8])
-      },[])
-
-    const [loadingNFTs, setLoadingNFTs] = useState(false);
-
-    const [loading, setLoading]  = useState(false);
-
-    const [price, setPrice] = useState("");
+    const contractAdd = data[0]
+    const name = useCollectionName(contractAdd)
+    const tokenId = String(data[1])
+    const entrants = Number(data[2])
+    const ticketsSold = Number(data[3])
+    const limit = Number(data[4])
+    const holding = Number(data[5])
+    const limitPerWallet = Number(data[6])
+    const price = ethers.utils.formatEther(data[7])
+    const link = data[8]
+    const [amount, setAmount] = useState(1)
+    const [loading, setLoading] = useState(false)
 
     const arrowright = "/art/projectImages/arrowright.png"
 
@@ -62,20 +43,6 @@ export default function RaffleFetcher({data, number}){
         catch(err){
             console.log(err);
         }
-    }
-
-    async function setERC721(contractAdd){
-        try{
-
-            const provider = new ethers.providers.Web3Provider(window.ethereum);
-            const signer = provider.getSigner();
-    
-            const contract1 = new ethers.Contract(contractAdd, erc721abi, signer);
-            setName(await contract1.name());
-          }
-          catch(err){
-            console.log(err);
-          }
     }
 
     async function setERC20(){
@@ -147,7 +114,6 @@ export default function RaffleFetcher({data, number}){
     return(
         <div className="flex">
             <div className="bg-gradient-to-b from-purple-500 shadow-xl shadow-black/40 to-lime-400 py-2 px-2 rounded-2xl border-2 border-black w-full p-2 mx-auto">
-            {loadingNFTs && <div className="mx-auto flex items-center justify-center"> <InfinitySpin className="translate-x-10" visible={true} width="200" color="#ffffff" ariaLabel="infinity-spin-loading" /><h1>Fetching data...</h1></div>}
                 <CollectionArt address={data[0]} tokenId={data[1]} name={(name || "Prize") + " #" + data[1]}
                   className="w-80 max-w-[85vw] aspect-square object-contain bg-white mx-auto rounded-2xl border-2 border-black" />
                 <h2 className="text-2xl bg-white w-fit mx-auto px-4 rounded-full my-2 border-2 border-black">{name} #{tokenId}</h2>

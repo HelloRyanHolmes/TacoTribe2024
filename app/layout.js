@@ -1,9 +1,7 @@
 import './globals.css'
 
 //Fonts
-import { Inter } from 'next/font/google'
 import candybeans from "next/font/local"
-const inter = Inter({ subsets: ['latin'] })
 const font = candybeans({ src: "../assets/fonts/candy-beans.otf" })
 
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -20,6 +18,7 @@ import Navbar from "../components/Navbar"
 import Loader from "../components/UI/Loader/Loader"
 
 export const metadata = {
+  metadataBase: new URL("https://dapps.tacotribe.shop"),
   title: 'Taco Tribe Shop',
   description: 'Taco taco moreee tacooo',
   openGraph: {

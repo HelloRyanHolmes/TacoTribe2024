@@ -7,10 +7,10 @@ import { useAccount } from 'wagmi'
 import { useEffect, useState } from "react";
 import { SiOpensea } from "react-icons/si";
 
-const bg = "/art/projectImages/pixel_doodle/taco-truck-night.jpeg";
-const bgConnected = "/art/projectImages/pixel_doodle/taco-truck-day-inside.png";
-const bgMobile = "/art/projectImages/pixel_doodle/taco-truck-night-mobile.png";
-const bgMobileConnected = "/art/projectImages/pixel_doodle/taco-truck-day-inside-mobile.png";
+const bg = "/fast/v1/pixelDood-bg.webp";
+const bgConnected = "/fast/v1/pixelDood-bgConnected.webp";
+const bgMobile = "/fast/v1/pixelDood-bgMobile.webp";
+const bgMobileConnected = "/fast/v1/pixelDood-bgMobileConnected.webp";
 
 export default function pixelDood() {
   const { isConnected, address } = useAccount()

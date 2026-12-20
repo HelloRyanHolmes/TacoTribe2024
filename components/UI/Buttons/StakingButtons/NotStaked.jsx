@@ -1,7 +1,8 @@
 import TokenArt from "./TokenArt";
 import { ethers } from "ethers";
 import Image from "next/image";
-import { useEffect, useState } from 'react';
+import { useMemo } from "react"
+import { visibleHoldings } from "../../../../utils/readHoldings.mjs"
 import Swal from 'sweetalert2';
 import { useGlobalContext } from "../../../../context/MainContext";
 import { contractAdds } from '../../../../utils/contractAdds';
@@ -20,7 +21,7 @@ export default function NotStaked({ holding, tacoType }) {
   const { setLoader, refreshGuac } = useGlobalContext();
 
 
-  const [displayNFT, setDisplayNFT] = useState([]);
+  const displayNFT = useMemo(() => visibleHoldings(holding, tacoType, 0), [holding, tacoType])
 
   const add = contractAdds.staking;
 
@@ -190,144 +191,6 @@ export default function NotStaked({ holding, tacoType }) {
 
 
 
-  async function fetchNFTs() {
-    setDisplayNFT([]);
-    setLoader(true);
-    try{
-      
-      const dispArr = [];
-      console.log(holding, tacoType);
-      switch (tacoType) {
-        case 0:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-  
-              const name = "Taco #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-  
-        case 1:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-              const name = "Doodled Tacos #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-  
-        case 3:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-              const name = "Pixel Taco #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-  
-        case 5:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-  
-              const name = "Baby Taco #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-  
-        case 4:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-  
-              const name = "Pixel Doodle Tacos #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-  
-        case 6:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-  
-              const name = "Guaco Tribe #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-  
-        case 7:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-  
-              const name = "GUAC vs SOUR CREAM #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-  
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-
-          case 8:
-          for (let i = 0; i < holding.length; i++) {
-            const stakeType = holding[i].stakeType;
-  
-            if (stakeType == 0) {
-  
-              const name = "Taco Sauce #" + holding[i].tokenId;
-              const tokenId = holding[i].tokenId;
-  
-              dispArr.push({ name, tokenId, tacoType })
-            }
-          }
-          setDisplayNFT(dispArr);
-          break;
-  
-        default:
-          console.log("Not found");
-          break;
-  
-      }
-    }
-
-    catch(err){
-      console.log(err);
-    setLoader(false);
-    }
-    setLoader(false);
-  }
-
-  useEffect(() => {
-    fetchNFTs();
-  }, [holding, tacoType])
-
   return (
     <div className="flex flex-col items-center justify-center w-full gap-10">
       <div>
@@ -341,8 +204,8 @@ export default function NotStaked({ holding, tacoType }) {
       <div className="flex flex-wrap items-center justify-center w-full gap-10">
         {
           displayNFT.map((item) => (
-            <div className='bg-red-500 border-4 rounded-2xl border-black p-4'>
-              <TokenArt key={tacoType + ':' + item.tokenId} type={tacoType} tokenId={item.tokenId} name={item.name} />
+            <div key={tacoType + ':' + item.tokenId} className='bg-red-500 border-4 rounded-2xl border-black p-4'>
+              <TokenArt type={tacoType} tokenId={item.tokenId} name={item.name} />
               <h2 className='text-black text-[1.7rem] mt-4'>{item.name}</h2>
               <button onClick={() => { softStake(item.tokenId) }} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full">
                 Soft Stake

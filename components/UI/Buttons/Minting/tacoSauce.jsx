@@ -1,21 +1,19 @@
 "use client"
 
+import useMintInfo from "./useMintInfo"
 import MintArtwork from "./MintArtwork";
 import { ethers } from "ethers"
 import Image from 'next/image'
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { contractAdds } from "../../../../utils/contractAdds"
 import abi from "../../../../utils/newAbis/sauceabi"
 
 const arrowright = "/art/projectImages/arrowright.png"
 
-
 import { useGlobalContext } from "../../../../context/MainContext"
 
 import { useAccount } from 'wagmi'
 import Swal from 'sweetalert2'
-
-
 
 const error = "/art/ui/oops.png"
 
@@ -52,15 +50,12 @@ async function sauceMintSetup() {
 }
 
 export default function SauceMint() {
-    const [supply, setSupply] = useState(0);
-    const [paused, setPaused] = useState(false);
     const [amount, setAmount] = useState(1);
     const [amountBoxShow, setAmountBoxShow] = useState(false);
     const { address, isConnected } = useAccount()
+    const { supply, paused, balance } = useMintInfo(contractAdds.sauce, address)
 
     const { setLoader } = useGlobalContext();
-
-    const [balance, setBalance] = useState(0);
 
     async function mint() {
         setLoader(true)
@@ -101,24 +96,6 @@ export default function SauceMint() {
 
     }
 
-    async function fetchSupply() {
-        try {
-            const contract = await sauceMintSetup();
-            const boolean = await contract.paused();
-            const balance = Number(await contract.balanceOf(address))
-            console.log(balance, address);
-            setBalance(balance);
-
-            console.log(boolean);
-            setPaused(boolean);
-            setSupply(Number(await contract.totalSupply()));
-        }
-        catch (err) {
-            setTimeout(fetchSupply, 1000);
-            console.log(err);
-        }
-    }
-
     async function changeAmount(val) {
         if (amount >= 1 && balance + amount < 3)
             setAmount(amount + val);
@@ -129,10 +106,6 @@ export default function SauceMint() {
             setAmount(amount+val);
         }
     }
-
-    useEffect(() => {
-        fetchSupply();
-    }, [])
 
     return (
         <>

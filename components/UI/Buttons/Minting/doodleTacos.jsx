@@ -1,9 +1,10 @@
 "use client"
 
+import useMintInfo from "./useMintInfo"
 import MintArtwork from "./MintArtwork";
 import { ethers } from "ethers"
 import Image from 'next/image'
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Swal from 'sweetalert2'
 import { contractAdds } from "../../../../utils/contractAdds"
 import abi from "../../../../utils/newAbis/doodletacosabi"
@@ -11,8 +12,6 @@ import abi from "../../../../utils/newAbis/doodletacosabi"
 import { useGlobalContext } from "../../../../context/MainContext"
 
 const arrowright = "/art/projectImages/arrowright.png"
-
-
 
 const error = "/art/ui/oops.png"
 
@@ -58,9 +57,8 @@ export default function DoodleMint() {
     const [amount, setAmount] = useState(1);
     const [amountBoxShow, setAmountBoxShow] = useState(false);
     const { isConnected, address } = useAccount()
-    const [supply, setSupply] = useState(0)
+    const { supply } = useMintInfo(contractAdds.doodleTacos)
     const { setLoader } = useGlobalContext();
-
 
     async function mint() {
         setLoader(true)
@@ -105,29 +103,12 @@ export default function DoodleMint() {
         setLoader(false)
     }
 
-    async function fetchSupply(){
-        try{
-            const contract = await doodledTacoMintSetup();
-
-            setSupply(Number(await contract.totalSupply()));
-        }
-        catch(err){
-            setTimeout(fetchSupply, 1000);
-            console.log(err);
-        }
-    }
-
     async function changeAmount(val){
         if(amount>=1)
         setAmount(amount+val);
         if(amount == 0 && val == 1)
         setAmount(1);
     }
-
-    useEffect(()=>{
-        fetchSupply();
-
-    },[])
 
     return (
         <>

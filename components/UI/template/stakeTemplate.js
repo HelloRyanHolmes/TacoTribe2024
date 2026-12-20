@@ -1,15 +1,12 @@
 import CollectionPortrait from "../Staking/CollectionPortrait";
 
-import Swal from 'sweetalert2';
 
 import { ethers } from "ethers";
 import { useEffect, useState } from "react";
 
 
-import { useGlobalContext } from "../../../context/MainContext";
 import { contractAdds } from "../../../utils/contractAdds";
 import sauceInfoabi from "../../../utils/newAbis/sauceInfoabi"
-import HardStake from "../Buttons/StakingButtons/HardStake";
 import SoftStake from "../Buttons/StakingButtons/SoftStake";
 import abinew from "../../../utils/newAbis/consolidationabi";
 import NotStaked from "../Buttons/StakingButtons/NotStaked";
@@ -17,116 +14,36 @@ import { useAccount } from "wagmi";
 import { RiLoader5Fill } from "react-icons/ri";
 
 
-const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
-const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
-
-const claimNFTUp = "/art/projectImages/staking/Red-Button-UP.png"
-const claimNFTDown = "/art/projectImages/staking/Red-Button-dOWN.png"
-
-const error = "/art/ui/oops.png"
-
+import { polygonReads } from "../../../utils/polygonReads"
+import { readHoldings } from "../../../utils/readHoldings.mjs"
 
 export default function StakeTemplate({ tacoType }) {
-  const [balance, setBalance] = useState(0);
-  const [reward, setReward] = useState(0)
-  const[holdingValue, setHoldingValue] = useState([]);
-
-
-  const addnew = contractAdds.consolidation;
-  const sauceInfoAdd = contractAdds.sauceInfo;
-
-  const { setLoader, refreshGuac } = useGlobalContext();
+  const { address } = useAccount()
+  const [holdings, setHoldings] = useState(null)
+  const [retry, setRetry] = useState(0)
+  const current = holdings?.address === address && holdings?.type === tacoType ? holdings : null
+  const holdingValue = current?.items || []
+  const loading = !current
+  const balance = holdingValue.length
 
   const nameArr = ["Taco Tribe", "Doodle Tacos", "", "Pixel Tacos", "Pixel Doodle Tacos", "Baby Tacos", "Guaco Tribe", "Guac vs Sour Cream", "Taco Sauce"]
   const rewardAmount = [10, 10, 0, 3, 3, 5, 5, 5, 5];
 
-  const [loading, setLoading] = useState(false);
-
-  const{address} = useAccount()
-
-  async function contractSetup(){
-
-    setReward(rewardAmount[tacoType]);
-    const provider = new ethers.getDefaultProvider("https://polygon-mainnet.infura.io/v3/572a699984034c5bb63ebdc9dafa15d1");
-
-    try {
-      if(tacoType < 8){
-        const contract = new ethers.Contract(addnew, abinew, provider);
-        setLoader(false);
-        console.log("I am contract", contract)
-        return contract;
-      }
-      else{
-        const contract = new ethers.Contract(sauceInfoAdd, sauceInfoabi, provider);
-        setLoader(false);
-        return contract;
-      }
-    }
-    catch (err) {
-
-      console.log("Error", err)
-      Swal.fire({
-        title: 'Error!',
-        text: 'Couldn\'t get fetching contract',
-        imageUrl: error,
-        imageWidth: 200,
-        imageHeight: 200,
-        imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh 😭',
-        confirmButtonColor: "#facc14",
-        customClass: {
-          container: "border-8 border-black",
-          popup: "bg-white rounded-2xl border-8 border-black",
-          image: "-mb-5",
-          confirmButton: "w-40 text-black"
-        }
-      })
-    }
-  }
-  
-  const handleContract = async (tacoType) => {
-    setLoading(true);
-    try{
-      const contract = await contractSetup();
-      const arr = [];
-      
-      if(tacoType < 8){
-        const dataArr = [contract?.balanceTaco(address), contract?.balanceDoodle(address), "", contract?.balancePT(address), contract?.balanceDP(address), contract?.balanceBT(address), contract?.balanceGT(address), contract?.balanceGS(address)]
-
-        const data = await dataArr[tacoType];
-        await data.map((item)=>{
-          const tokenId = Number(item.tokenId);
-          const stakeType = Number(item.stakeType);
-          const guac = Number(ethers.utils.formatEther(String(item.unclaimed)));
-          arr.push({tokenId, stakeType, guac});
-        })
-      }
-      else{
-        const data = await contract?.tokenOfOwner(address);
-        await data.map((item)=>{
-          const tokenId = Number(item.tokenId);
-          const stakeType = Number(item.stakeType);
-          const guac = Number(ethers.utils.formatEther(String(item.unclaimed)));
-          arr.push({tokenId, stakeType, guac});
-        })
-      }
-      
-      setBalance(arr.length)
-      setHoldingValue(arr);
-    }
-    catch(err){
-      console.log(err);
-    }
-    finally{
-      setLoading(false);
-    };
-  }
+  const reward = rewardAmount[tacoType]
 
   useEffect(() => {
-    setBalance(0);
-    setHoldingValue([]);
-    handleContract(tacoType)
-  }, [tacoType])
+    if (!address) return
+    let cancelled = false
+    const contract = tacoType === 8
+      ? new ethers.Contract(contractAdds.sauceInfo, sauceInfoabi, polygonReads())
+      : new ethers.Contract(contractAdds.consolidation, abinew, polygonReads())
+    readHoldings(contract, tacoType, address).then(items => {
+      if (!cancelled) setHoldings({ address, type: tacoType, items })
+    }).catch(() => {
+      if (!cancelled) setHoldings({ address, type: tacoType, error: true })
+    })
+    return () => { cancelled = true }
+  }, [address, tacoType, retry])
 
   const [nftType, setNftType] = useState(1);
 
@@ -137,7 +54,7 @@ export default function StakeTemplate({ tacoType }) {
         <CollectionPortrait type={tacoType} name={nameArr[tacoType]} />
         <div className="flex flex-col max-md:text-center max-md:items-center gap-2 h-fit w-[80%] mx-auto my-auto">
           <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >{nameArr[tacoType]}</h2></div>
-          <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >Available Tacos: {Number(balance)}</h2></div>
+          <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >Available Tacos: {loading || current.error ? "..." : balance}</h2></div>
           <div className="w-fit py-1 text-[#73851C] text-3xl"><h2 >Stake your Tacos and earn {reward} $GUAC per Taco</h2></div>
           <div className="bg-white rounded-full w-fit px-4 py-1 shadow shadow-black/20 text-black cursor-pointer hover:bg-white/80"><a href="https://www.nft.tacotribe.shop/perks/#section2" >Learn More</a></div>
         </div>
@@ -159,7 +76,10 @@ export default function StakeTemplate({ tacoType }) {
       <div className="border-2 border-white bg-white mx-auto w-screen py-5 flex gap-5 px-5 items-center justify-center text-center">
         <div className="flex flex-row flex-wrap gap-4 items-center justify-center">
 
-            {!loading ? <>
+            {current?.error ? <button className="text-black" onClick={() => {
+              setHoldings(null)
+              setRetry(value => value + 1)
+            }}>Could not load holdings. Try again</button> : !loading ? <>
               {(nftType==0) &&<NotStaked holding = {holdingValue} tacoType = {tacoType}/>}
               {(nftType==1) && <SoftStake holding = {holdingValue} tacoType = {tacoType}/>}
               {/* {(nftType==2)&& <HardStake tacoType = {tacoType}/>} */}

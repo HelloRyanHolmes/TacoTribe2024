@@ -1,10 +1,10 @@
 "use client"
 import PageBackground from "../components/PageBackground";
 
-const bg = "/art/projectImages/taco_collection/taco-truck-night.png";
-const bgConnected = "/art/projectImages/taco_collection/tacoOpen.png";
-const bgMobile = "/art/projectImages/taco_collection/taco-truck-night-mobile.png";
-const bgMobileConnected = "/art/ui/taco-open-mobile.png";
+const bg = "/fast/v1/app-bg.webp";
+const bgConnected = "/fast/v1/app-bgConnected.webp";
+const bgMobile = "/fast/v1/app-bgMobile.webp";
+const bgMobileConnected = "/fast/v1/app-bgMobileConnected.webp";
 
 import TacoMint from "../components/UI/Buttons/Minting/tacos"
 import { useEffect, useState } from "react";

@@ -7,10 +7,10 @@ import { useAccount } from 'wagmi'
 import { useEffect, useState } from "react";
 import { SiOpensea } from "react-icons/si";
 
-const bg = "/art/projectImages/pixel_collection/taco-truck-night.jpeg";
-const bgConnected = "/art/projectImages/pixel_collection/taco-truck-day-inside-edited.jpeg";
-const bgMobile = "/art/projectImages/pixel_collection/taco-truck-night-mobile.png";
-const bgMobileConnected = "/art/projectImages/pixel_collection/taco-truck-day-inside-mobile.png";
+const bg = "/fast/v1/pixelTaco-bg.webp";
+const bgConnected = "/fast/v1/pixelTaco-bgConnected.webp";
+const bgMobile = "/fast/v1/pixelTaco-bgMobile.webp";
+const bgMobileConnected = "/fast/v1/pixelTaco-bgMobileConnected.webp";
 
 export default function PixelTaco() {
   const { isConnected, address } = useAccount()

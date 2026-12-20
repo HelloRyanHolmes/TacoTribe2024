@@ -1,5 +1,6 @@
 "use client"
 
+import useMintInfo from "./useMintInfo"
 import MintArtwork from "./MintArtwork";
 import Image from 'next/image'
 
@@ -7,12 +8,11 @@ import { ethers } from "ethers"
 import Swal from 'sweetalert2'
 import { contractAdds } from "../../../../utils/contractAdds"
 import pixelTacosabi from "../../../../utils/newAbis/pixelTacosabi"
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 import { useGlobalContext } from "../../../../context/MainContext"
 
 import { useAccount } from 'wagmi'
-
 
 const error = "/art/ui/oops.png"
 
@@ -55,7 +55,7 @@ export default function PixelMint() {
 
     const { setLoader } = useGlobalContext();
     const { isConnected, address } = useAccount()
-    const [supply, setSupply] = useState(0)
+    const { supply } = useMintInfo(contractAdds.pixelTacos)
 
     async function mint() {
         setLoader(true);
@@ -97,23 +97,6 @@ export default function PixelMint() {
         }
         setLoader(false);
     }
-
-    async function fetchSupply(){
-        try{
-            const contract = await pixelMintSetup();
-
-            setSupply(Number(await contract.totalSupply()));
-        }
-        catch(err){
-            setTimeout(fetchSupply, 1000);
-            console.log(err);
-        }
-    }
-
-    useEffect(()=>{
-        fetchSupply();
-
-    },[])
 
     return (
         <>

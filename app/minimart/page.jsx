@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from "next/dynamic";
 import PageBackground from "../../components/PageBackground";
 import Image from "next/image";
 
@@ -8,36 +9,19 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useAccount } from 'wagmi';
 
-import MinimartAggregator from "../../components/UI/Minimart/minimartAggregator";
+const MinimartAggregator = dynamic(() => import("../../components/UI/Minimart/minimartAggregator"));
 
-import bg from "../../assets/marketBg.gif";
-const bgConnected = "/art/projectImages/taco-raffles/marketLive.png";
-const bgMobile = "/art/projectImages/taco-raffles/marketBgMobile.png";
-const bgMobileConnected = "/art/projectImages/taco-raffles/marketLiveMobile.png";
+import MarketLoop from "./MarketLoop";
+const bg = "/fast/v1/market.webp";
+const bgConnected = "/fast/v1/minimart-bgConnected.webp";
+const bgMobile = "/fast/v1/minimart-bgMobile.webp";
+const bgMobileConnected = "/fast/v1/minimart-bgMobileConnected.webp";
 
-const banner = "/art/ui/minimart.png";
-const guacLogo = "/art/ui/guac-coin.png";
-
-const buyUp = "/art/buttons/buyUp.svg"
-const buyDown = "/art/buttons/buyDown.svg"
-
-const contruction = "/art/projectImages/contructiontaco.png";
-
+const banner = "/fast/v1/ui/minimart.webp";
 
 export default function Minimart() {
   const { isConnected, address } = useAccount()
   const [isClient, setIsClient] = useState(false)
-
-  // const [amount, setAmount] = useState(0);
-  // const [showBuyDialog, setShowBuyDialog] = useState(false)
-
-  const handleamountChange = async (e) => {
-    setAmount(e.target.value);
-  };
-
-  // const setDialogState = (value) => {
-  //   setShowBuyDialog(value)
-  // }
 
   useEffect(() => {
     setIsClient(true)
@@ -52,48 +36,12 @@ export default function Minimart() {
         mobile={isClient && isConnected ? bgMobileConnected : bgMobile}
       />
 
-      {/* {isConnected && isClient && <main className=" flex flex-col items-center overflow-x-hidden gap-10 w-screen h-screen relative">
-        <div className="relative w-[50%] max-md:w-[90%] pt-10 mt-16">
-          <Image width={3000} height={460} src={banner} alt="MiniMart" className="w-full h-auto" />
-        </div>
-        <div className="text-black text-center">
-          <h1 className="text-5xl">Purchase NFTs Using<span className=" inline-block ml-2 -mb-1 shadow-lg rounded-full shadow-black/50"><Image width={40} height={40} src={guacLogo}></Image></span> $Guac!</h1>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-10 translate-y-20">
-          {
-            minimartData.map((minimartCard)=>(
-              <MinimartCard stateChangeFunction={setDialogState} id={minimartCard.id} name={minimartCard.name} img={minimartCard.img} cost={minimartCard.cost} />
-            ))
-          }
-        </div>
-        <div className="text-black text-center mt-32 pb-32">
-          <h1 className="text-5xl">TACO SELECTION:</h1>
-        </div>
-        {showBuyDialog &&
-          <div className="fixed inset-0 bg-black opacity-50"></div>
-        }
-        {showBuyDialog &&
-          <div className="bg-yellow-400 z-10 border-2 border-black rounded-2xl w-[300px] px-0 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-2xl shadow-black">
-            <div className="relative flex flex-col items-center justify-center w-full h-full p-5 pt-10">
-              <h2 onClick={() => { setShowBuyDialog(false) }} className="absolute top-0 right-0 cursor-pointer m-2 mx-4 text-black hover:text-red-600 transform hover:scale-125 transition-all duration-200 ease-in-out">x</h2>
-              <input placeholder="0" type="number" onKeyDown={(e) => { e.preventDefault() }} step={1} min={0} max={1} onChange={handleamountChange} value={amount} className="text-black border-2 border-black p-5 py-4 text-center text-3xl block h-fit w-full rounded-xl">
-              </input>
-              <button className='mt-5 group'>
-                <Image width={200} height={80} src={buyUp} alt="home" className={"w-32 group-hover:hidden"} />
-                <Image width={200} height={80} src={buyDown} alt="home" className={"w-32 hidden group-hover:block"} />
-              </button>
-            </div>
-          </div>
-        }
-      </main>
-      } */}
+      {isClient && !isConnected && <MarketLoop />}
       <div className="relative z-10 text-center top-[6rem]">
         <div className="relative w-[50%] max-md:w-[90%] mx-auto">
           <Image width={3000} height={460} src={banner} alt="MiniMart" className="w-full h-auto mb-5" />
         </div>
-        {isConnected && isClient && <MinimartAggregator />}
-        {/* <Image width={1920} height={1080} src={contruction} className="w-[20rem] mx-auto"/>
-        <h1 className="text-black text-[2rem]">Under Construction!</h1> */}
+        {isConnected && isClient && <MinimartAggregator key={address} />}
       </div>
     </>
   );

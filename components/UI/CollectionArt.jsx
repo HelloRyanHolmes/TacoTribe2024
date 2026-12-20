@@ -15,7 +15,7 @@ export default function CollectionArt({ address, tokenId, name, className, metad
   const contract = address.toLowerCase()
   const type = types.get(contract)
   const id = String(tokenId)
-  const original = type === 0 && prizes.has(id) ? '/art/prizes/' + id + '.png' : undefined
+  const original = type === 0 && prizes.has(id) ? '/fast/v1/prizes/' + id + '.webp' : undefined
   const discovery = '/api/nft-art/' + contract + '/' + id
   const fallback = typeof metadataImage === 'string' && metadataImage.startsWith('https://')
     ? metadataImage : undefined

@@ -1,37 +1,10 @@
-import CollectionArt from "../CollectionArt";
-import raffleabi from "../../../utils/newAbis/raffleabi"
-import erc721abi from "../../../utils/newAbis/erc721abi"
-import { contractAdds } from "../../../utils/contractAdds"
-import {useState, useEffect} from "react"
+import CollectionArt from "../CollectionArt"
+import useCollectionName from "../useCollectionName"
 
-import {ethers} from "ethers";
-
-export default function PastWinners({data}){
-
-    const [winnerAddress, setWinnerAddress] = useState("");
-    const [nftName, setNftName] = useState("");
-    const [tokenId, setTokenId] = useState(null);
-
-    useEffect(()=>{
-        setERC721(data[0]);
-        setTokenId(String(data[1]));
-        setWinnerAddress(data[2]);
-    },[])
-
-    async function setERC721(contractAdd){
-        try{
-
-            const provider = new ethers.providers.Web3Provider(window.ethereum);
-            const signer = provider.getSigner();
-    
-            const contract1 = new ethers.Contract(contractAdd, erc721abi, signer);
-            setNftName(await contract1.name());
-          }
-          catch(err){
-            console.log(err);
-          }
-    }
-
+export default function PastWinners({ data }) {
+    const nftName = useCollectionName(data[0])
+    const tokenId = String(data[1])
+    const winnerAddress = data[2]
 
     return(
         <>
