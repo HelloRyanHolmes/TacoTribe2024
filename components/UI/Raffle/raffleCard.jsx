@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 
-const guacos = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/guacos.png"
+const guacos = "/art/projectImages/staking/guacos.png"
 
 export default function RaffleCard({ id, name, link, img, buttonText }) {
     return (

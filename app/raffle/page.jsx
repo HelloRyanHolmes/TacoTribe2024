@@ -13,14 +13,14 @@ import noraffle from "../../assets/raffle_comingsoon.png"
 
 import raffleabi from "../../utils/newAbis/raffleabi";
 
-const contruction = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/contructiontaco.png"
+const contruction = "/art/projectImages/contructiontaco.png"
 
-const bg = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco-raffles/raffleBg.png";
-const bgConnected = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco-raffles/raffleLive.png";
-const bgMobile = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco-raffles/raffleBgMobile.png";
+const bg = "/art/projectImages/taco-raffles/raffleBg.png";
+const bgConnected = "/art/projectImages/taco-raffles/raffleLive.png";
+const bgMobile = "/art/projectImages/taco-raffles/raffleBgMobile.png";
 
-const banner = "https://d19rxn9gjbwl25.cloudfront.net/ui/taco_raffle_banner.png";
-const guacLogo = "https://d19rxn9gjbwl25.cloudfront.net/ui/guac_coin.png";
+const banner = "/art/projectImages/taco-raffles/raffleHeader-edited2.png";
+const guacLogo = "/art/projectImages/staking/Guac-logo-small.png";
 
 export default function Raffle() {
   const { isConnected, address } = useAccount()

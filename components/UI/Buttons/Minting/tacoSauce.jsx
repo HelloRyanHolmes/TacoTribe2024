@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import { contractAdds } from "../../../../utils/contractAdds"
 import abi from "../../../../utils/newAbis/sauceabi"
 
-const arrowright = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/arrowright.png"
+const arrowright = "/art/projectImages/arrowright.png"
 
 
 import { useGlobalContext } from "../../../../context/MainContext"
@@ -14,11 +14,11 @@ import { useGlobalContext } from "../../../../context/MainContext"
 import { useAccount } from 'wagmi'
 import Swal from 'sweetalert2'
 
-const claimUp = "https://d19rxn9gjbwl25.cloudfront.net/buttons/Mint_Button_UP.png"
-const claimDown = "https://d19rxn9gjbwl25.cloudfront.net/buttons/Mint_Button_DOWN.png"
+const claimUp = "/art/buttons/Mint_Button_UP.svg"
+const claimDown = "/art/buttons/Mint_Button_DOWN.svg"
 
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 async function sauceMintSetup() {
 

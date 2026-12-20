@@ -16,33 +16,33 @@ import { useAccount } from 'wagmi'
 import sauceUp from '../assets/sauce_up.png'
 import sauceDown from '../assets/sauce_down.png'
 
-const homeBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/homeUpLg.png'
-const homeBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/homeDownLg.png'
+const homeBtnUp = '/art/buttons/homeUpLg.png'
+const homeBtnDown = '/art/buttons/homeDownLg.png'
 
-const pixelTacoBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/pixelTacoUp.png'
-const pixelTacoBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/pixelTacoDown.png'
+const pixelTacoBtnUp = '/art/buttons/pixelTacoUP.png'
+const pixelTacoBtnDown = '/art/buttons/pixelTacoDOWN.png'
 
-const doodledBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/doodledUp.png'
-const doodledBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/doodledDown.png'
+const doodledBtnUp = '/art/buttons/doodledUP.png'
+const doodledBtnDown = '/art/buttons/doodledDOWN.png'
 
 //Buttons
-const pixelDoodBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/pixelDoodUp.png'
-const pixelDoodBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/pixelDoodDown.png'
+const pixelDoodBtnUp = '/art/buttons/pixelDoodUP.png'
+const pixelDoodBtnDown = '/art/buttons/pixelDoodDOWN.png'
 
-const stakeBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/stakeUp.png'
-const stakeBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/stakeDown.png'
+const stakeBtnUp = '/art/buttons/stakeUp.png'
+const stakeBtnDown = '/art/buttons/stakeDown.png'
 
-const raffleBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/raffleUp.png'
-const raffleBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/raffleDown.png'
+const raffleBtnUp = '/art/buttons/raffleUp.png'
+const raffleBtnDown = '/art/buttons/raffleDown.png'
 
-const minimartBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/marketUp.png'
-const minimartBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/marketDown.png'
+const minimartBtnUp = '/art/buttons/marketUp.png'
+const minimartBtnDown = '/art/buttons/marketDown.png'
 
-const backBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/backSmallUp.png'
-const backBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/backSmallDown.png'
+const backBtnUp = '/art/buttons/backSmallUp.png'
+const backBtnDown = '/art/buttons/backSmallDown.png'
 
-const tacoBtnUp = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/Taco+Tribe+Up.png'
-const tacoBtnDown = 'https://d19rxn9gjbwl25.cloudfront.net/buttons/Taco+Tribe+DOWN.png'
+const tacoBtnUp = '/art/buttons/Taco-Tribe-UP.png'
+const tacoBtnDown = '/art/buttons/Taco-Tribe-DOWN.png'
 
 
 //Button Layout

@@ -4,7 +4,7 @@ import abi from "../../../../utils/newAbis/guacotribeabi";
 
 import Swal from 'sweetalert2';
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 
 

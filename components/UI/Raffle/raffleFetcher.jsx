@@ -47,7 +47,7 @@ export default function RaffleFetcher({data, number}){
 
     const [price, setPrice] = useState("");
 
-    const arrowright = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/arrowright.png"
+    const arrowright = "/art/projectImages/arrowright.png"
 
     const[ticketModal, setTicketModal] = useState(false);
     

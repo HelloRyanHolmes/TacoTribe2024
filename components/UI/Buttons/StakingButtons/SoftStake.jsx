@@ -9,14 +9,14 @@ import stakingabi from '../../../../utils/newAbis/stakingabi';
 
 import { useAccount } from "wagmi";
 
-const claimAllUp = "https://d19rxn9gjbwl25.cloudfront.net/claimAllUp.png"
-const claimAllDown = "https://d19rxn9gjbwl25.cloudfront.net/claimAllDown.png"
+const claimAllUp = "/art/claimAllUp.png"
+const claimAllDown = "/art/claimAllDown.png"
 
-const claimUp = "https://d19rxn9gjbwl25.cloudfront.net/claimUp.png"
-const claimDown = "https://d19rxn9gjbwl25.cloudfront.net/claimDown.png"
+const claimUp = "/art/claimUp.png"
+const claimDown = "/art/claimDown.png"
 
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 import setApprovalForAll from './setApproval';
 

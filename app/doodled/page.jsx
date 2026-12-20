@@ -10,10 +10,10 @@ import DoodlePixelMint from "../../components/UI/Buttons/Minting/doodlepixelTaco
 import { SiOpensea } from "react-icons/si";
 
 
-const bg = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/doodle_collection/doodle-night.png";
-const bgConnected = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/doodle_collection/doodle-day.png?v=3";
-const bgMobile = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/doodle_collection/doodle-night-mobile.png";
-const bgMobileConnected = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/doodle_collection/doodle-day-mobile.png?v=3";
+const bg = "/art/projectImages/doodle_collection/doodle-night.png";
+const bgConnected = "/art/projectImages/doodle_collection/doodle-day.png";
+const bgMobile = "/art/projectImages/doodle_collection/doodle-night-mobile.png";
+const bgMobileConnected = "/art/projectImages/doodle_collection/doodle-day-mobile.png";
 
 export default function Doodled() {
   const { isConnected, address } = useAccount()

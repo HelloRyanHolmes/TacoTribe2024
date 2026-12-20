@@ -18,21 +18,21 @@ import { useAccount } from "wagmi";
 import { RiLoader5Fill } from "react-icons/ri";
 
 
-const guacos = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/guacos.png"
-const doodle = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/doodle.png"
-const gvsc = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/gvsc.png"
-const pixelDoodledTaco = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Pixel Doodled Taco.png"
-const pixelTaco = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Pixel Taco.png"
-const tacoTribe = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Taco Tribe.png"
-const babyTaco = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/babies.png"
+const guacos = "/art/projectImages/staking/guacos.png"
+const doodle = "/art/projectImages/staking/doodle.png"
+const gvsc = "/art/buttons/guacvscreamUP.png"
+const pixelDoodledTaco = "/art/buttons/pixelDoodUP.png"
+const pixelTaco = "/art/buttons/pixelTacoUP.png"
+const tacoTribe = "/art/buttons/Taco-Tribe-UP.png"
+const babyTaco = "/art/projectImages/staking/babies.png"
 
-const claimUp = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Tan+Button+UP.png"
-const claimDown = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Tan+Button+DOWN.png"
+const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
+const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
 
-const claimNFTUp = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Red Button UP.png"
-const claimNFTDown = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Red Button dOWN.png"
+const claimNFTUp = "/art/projectImages/staking/Red-Button-UP.png"
+const claimNFTDown = "/art/projectImages/staking/Red-Button-dOWN.png"
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 
 export default function StakeTemplate({ tacoType }) {

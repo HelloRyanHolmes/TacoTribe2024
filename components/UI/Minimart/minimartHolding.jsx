@@ -9,7 +9,7 @@ import { contractAdds } from "../../../utils/contractAdds";
 import erc721abi from "../../../utils/newAbis/erc721abi";
 import minimartabi from "../../../utils/newAbis/minimartabi";
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 
 export default function MinimartHolding({ contractAddress, listed }) {

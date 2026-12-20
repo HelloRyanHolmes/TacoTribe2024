@@ -10,7 +10,7 @@ import guacTokenabi from "../../../utils/newAbis/guacTokenabi";
 import { ethers } from "ethers";
 
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 async function guacSetup(address){
     const guacAdd = contractAdds.guacToken;

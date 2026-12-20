@@ -8,7 +8,7 @@ import consolidationabi from '../../../../utils/newAbis/consolidationabi'
 import stakingabi from '../../../../utils/newAbis/stakingabi'
 
 import Swal from 'sweetalert2'
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 
 const HardStake = ({ tacoType }) => {

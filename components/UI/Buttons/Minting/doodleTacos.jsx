@@ -9,13 +9,13 @@ import abi from "../../../../utils/newAbis/doodletacosabi"
 
 import { useGlobalContext } from "../../../../context/MainContext"
 
-const arrowright = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/arrowright.png"
+const arrowright = "/art/projectImages/arrowright.png"
 
 
-const claimUp = "https://d19rxn9gjbwl25.cloudfront.net/buttons/Mint_Button_UP.png"
-const claimDown = "https://d19rxn9gjbwl25.cloudfront.net/buttons/Mint_Button_DOWN.png"
+const claimUp = "/art/buttons/Mint_Button_UP.svg"
+const claimDown = "/art/buttons/Mint_Button_DOWN.svg"
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 import { useAccount } from 'wagmi'
 

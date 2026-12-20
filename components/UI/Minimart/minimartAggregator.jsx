@@ -13,7 +13,7 @@ import Swal from 'sweetalert2';
 
 import { useAccount } from "wagmi";
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 export default function MinimartAggregator() {
 

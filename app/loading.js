@@ -1,5 +1,5 @@
 import Image from 'next/image'
-const loaderGif = "https://d19rxn9gjbwl25.cloudfront.net/ui/loader.gif"
+const loaderGif = "/art/projectImages/taco_collection/taco.png"
 
 export default function Loading() {
     // Or a custom loading skeleton component

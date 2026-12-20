@@ -10,7 +10,7 @@ import { useAccount } from "wagmi";
 import setApprovalForAll from "./setApproval";
 
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 
 export default function NotStaked({ holding, tacoType }) {

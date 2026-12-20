@@ -12,10 +12,10 @@ import { useGlobalContext } from "../../../../context/MainContext"
 
 import { useAccount } from 'wagmi'
 
-const claimUp = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Tan+Button+UP.png"
-const claimDown = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Tan+Button+DOWN.png"
+const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
+const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
 export async function pixelMintSetup() {
 

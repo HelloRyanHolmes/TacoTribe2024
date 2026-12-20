@@ -29,12 +29,12 @@ export const metadata = {
     siteName: 'Taco Tribe Shop',
     images: [
       {
-        url: 'https://d19rxn9gjbwl25.cloudfront.net/projectImages/home/background-image.png',
+        url: 'https://dapps.tacotribe.shop/art/projectImages/home/background-image.png',
         width: 800,
         height: 600,
       },
       {
-        url: 'https://d19rxn9gjbwl25.cloudfront.net/projectImages/home/background-image.png',
+        url: 'https://dapps.tacotribe.shop/art/projectImages/home/background-image.png',
         width: 1800,
         height: 1600,
         alt: 'Taco Tribe Shop',
@@ -50,7 +50,7 @@ export const metadata = {
     siteId: '1467726470533754880',
     creator: '@3xbuilds',
     creatorId: '1467726470533754880',
-    images: ['https://d19rxn9gjbwl25.cloudfront.net/projectImages/home/background-image.png'],
+    images: ['https://dapps.tacotribe.shop/art/projectImages/home/background-image.png'],
   },
   app: {
     name: 'twitter_app',

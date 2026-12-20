@@ -9,20 +9,20 @@ import StakeTemplate from "../../components/UI/template/stakeTemplate";
 import StakeSwitcher from "../../components/UI/Staking/stakeSwitcher";
 
 
-const banner = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/banner.png";
+const banner = "/art/projectImages/staking/banner.png";
 
-const taco1 = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/StakingDappArt.png"
+const taco1 = "/art/projectImages/staking/StakingDappArt.png"
 
-const stakeUp = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Blue+Button+Up.png"
-const stakeDown = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Blue+Button+DOWN.png"
+const stakeUp = "/art/projectImages/staking/Blue-Button-Up.png"
+const stakeDown = "/art/projectImages/staking/Blue-Button-DOWN.png"
 
-const claimUp = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Tan+Button+UP.png"
-const claimDown = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Tan+Button+DOWN.png"
+const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
+const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
 
-const error = "https://d19rxn9gjbwl25.cloudfront.net/ui/error.png"
+const error = "/art/projectImages/contructiontaco.png"
 
-// const switchUp = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/gREEN_bUTTON.png"
-// const switchDown = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/gREEN_Button_DOWN.png"
+// const switchUp = "/art/projectImages/staking/gREEN_bUTTON.png"
+// const switchDown = "/art/projectImages/staking/gREEN_Button_DOWN.png"
 
 export default function Stake() {
   const { isConnected, address } = useAccount()

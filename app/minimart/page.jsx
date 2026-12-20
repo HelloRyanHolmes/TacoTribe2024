@@ -9,19 +9,18 @@ import { useAccount } from 'wagmi';
 
 import MinimartAggregator from "../../components/UI/Minimart/minimartAggregator";
 
-// const bg = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco-raffles/marketBg.gif";
 import bg from "../../assets/marketBg.gif";
-const bgConnected = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco-raffles/marketLive.png";
-const bgMobile = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco-raffles/marketBgMobile.png";
-// const bgMobileConnected = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco-raffles/marketLiveMobile.png";
+const bgConnected = "/art/projectImages/taco-raffles/marketLive.png";
+const bgMobile = "/art/projectImages/taco-raffles/marketBgMobile.png";
+// const bgMobileConnected = "/art/projectImages/taco-raffles/marketLiveMobile.png";
 
-const banner = "https://d19rxn9gjbwl25.cloudfront.net/ui/minimart_logo.png";
-const guacLogo = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/staking/Guac logo small.png";
+const banner = "/art/projectImages/taco-raffles/marketHeader-edited2.png";
+const guacLogo = "/art/projectImages/staking/Guac-logo-small.png";
 
-const buyUp = "https://d19rxn9gjbwl25.cloudfront.net/buttons/buyUp.png"
-const buyDown = "https://d19rxn9gjbwl25.cloudfront.net/buttons/buyDown.png"
+const buyUp = "/art/buttons/buyUp.svg"
+const buyDown = "/art/buttons/buyDown.svg"
 
-const contruction = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/contructiontaco.png";
+const contruction = "/art/projectImages/contructiontaco.png";
 
 
 export default function Minimart() {

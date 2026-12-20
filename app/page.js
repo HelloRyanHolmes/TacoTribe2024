@@ -1,10 +1,10 @@
 "use client"
 import Image from "next/image";
 
-const bg = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco_collection/taco-truck-night.png";
-const bgConnected = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco_collection/tacoOpen.png";
-const bgMobile = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco_collection/taco-truck-night-mobile.png";
-const bgMobileConnected = "https://d19rxn9gjbwl25.cloudfront.net/projectImages/taco_collection/tacoOpenMobile.png";
+const bg = "/art/projectImages/taco_collection/taco-truck-night.png";
+const bgConnected = "/art/projectImages/taco_collection/tacoOpen.png";
+const bgMobile = "/art/projectImages/taco_collection/taco-truck-night-mobile.png";
+const bgMobileConnected = "/art/projectImages/taco_collection/taco-truck-day-inside-mobile.png";
 
 import TacoMint from "../components/UI/Buttons/Minting/tacos"
 import { useEffect, useState } from "react";
