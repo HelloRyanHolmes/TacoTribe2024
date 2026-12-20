@@ -1,0 +1,43 @@
+.button {
+  width: 80px;
+  color: #000;
+  font-size: 12px;
+  line-height: 16px;
+  border-radius: 12px;
+}
+
+.frame {
+  display: block;
+  position: relative;
+  height: 36px;
+  margin-bottom: 6px;
+}
+
+.face {
+  position: absolute;
+  inset: 1px 1.5px auto;
+  height: 24px;
+  overflow: hidden;
+  border: 1.5px solid #25215c;
+  border-radius: 24px;
+  background: #ffc800;
+  box-shadow: inset 0 1px #ffdf60, 0 3px #e89400, 0 4px #25215c, 0 8px #d28400, 0 9px #25215c;
+}
+
+.face img {
+  width: 36px;
+  margin: 0 auto;
+}
+
+.face img[data-type="1"] { width: 32px; margin-top: -3px; }
+.face img[data-type="3"], .face img[data-type="4"] { width: 34px; margin-top: -1px; }
+.face img[data-type="5"] { width: 41px; margin-top: -2px; }
+.face img[data-type="6"] { width: 48px; }
+.face img[data-type="7"] { width: 35px; }
+
+.down, .button:is(:hover, [aria-pressed="true"]) .up { display: none; }
+.button:is(:hover, [aria-pressed="true"]) .down { display: block; }
+.button:is(:hover, [aria-pressed="true"]) .face {
+  transform: translateY(4px);
+  box-shadow: inset 0 1px #ffdf60, 0 4px #d28400, 0 5px #25215c;
+}
