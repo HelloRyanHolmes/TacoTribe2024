@@ -1,5 +1,6 @@
 "use client"
 
+import MintArtwork from "./MintArtwork";
 import { ethers } from "ethers"
 import Image from 'next/image'
 import { useState, useEffect } from "react"
@@ -12,10 +13,8 @@ import { useGlobalContext } from "../../../../context/MainContext"
 const arrowright = "/art/projectImages/arrowright.png"
 
 
-const claimUp = "/art/buttons/Mint_Button_UP.svg"
-const claimDown = "/art/buttons/Mint_Button_DOWN.svg"
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 import { useAccount } from 'wagmi'
 
@@ -145,8 +144,7 @@ export default function DoodleMint() {
             <button onClick={() => { isConnected && setAmountBoxShow(true) }} className=" hidden md:block absolute cursor-pointer w-full h-[90%]"></button>
 
             <button onClick={() => { isConnected && setAmountBoxShow(true) }} className='md:hidden group cursor-pointer absolute z-10 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2'>
-                <Image width={80} height={80} src={claimUp} alt="home" className={"w-40 group-hover:hidden"} />
-                <Image width={80} height={80} src={claimDown} alt="home" className={"w-40 hidden group-hover:block"} />
+                <MintArtwork />
             </button>
 
             {amountBoxShow &&
@@ -165,8 +163,7 @@ export default function DoodleMint() {
                             </button>
                         </div>
                         <button onClick={mint} className='mt-5 group'>
-                            <Image width={80} height={80} src={claimUp} alt="home" className={"w-40 group-hover:hidden"} />
-                            <Image width={80} height={80} src={claimDown} alt="home" className={"w-40 hidden group-hover:block"} />
+                            <MintArtwork />
                         </button>
                         
                     </div>

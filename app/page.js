@@ -4,7 +4,7 @@ import PageBackground from "../components/PageBackground";
 const bg = "/art/projectImages/taco_collection/taco-truck-night.png";
 const bgConnected = "/art/projectImages/taco_collection/tacoOpen.png";
 const bgMobile = "/art/projectImages/taco_collection/taco-truck-night-mobile.png";
-const bgMobileConnected = "/art/projectImages/taco_collection/taco-truck-day-inside-mobile.png";
+const bgMobileConnected = "/art/ui/taco-open-mobile.png";
 
 import TacoMint from "../components/UI/Buttons/Minting/tacos"
 import { useEffect, useState } from "react";

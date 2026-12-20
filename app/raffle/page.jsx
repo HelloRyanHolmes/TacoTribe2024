@@ -21,8 +21,8 @@ const bgConnected = "/art/projectImages/taco-raffles/raffleLive.png";
 const bgMobileConnected = "/art/projectImages/taco-raffles/raffleLiveMobile.png";
 const bgMobile = "/art/projectImages/taco-raffles/raffleBgMobile.png";
 
-const banner = "/art/projectImages/taco-raffles/raffleHeader-edited2.png";
-const guacLogo = "/art/projectImages/staking/Guac-logo-small.png";
+const banner = "/art/ui/taco-raffle.png";
+const guacLogo = "/art/ui/guac-coin.png";
 
 export default function Raffle() {
   const { isConnected, address } = useAccount()
@@ -57,19 +57,7 @@ export default function Raffle() {
       const contract = await raffleContract();
       const response = await contract.fetchActiveRaffles();
 
-      console.log(response);
-
-      response.forEach((item, i) => {
-        const shit = item[0].toLowerCase()+item[1];
-        console.log(shit);
-        const image = "https://tacotribe.s3.ap-south-1.amazonaws.com/raffles/"+shit;
-
-        console.log(image);
-        
-        setRaffles((prev) => [...prev, [...item, image]]);
-      });
-
-      
+      setRaffles(response);
     }
     catch(err){
       console.log(err);
@@ -82,14 +70,7 @@ export default function Raffle() {
       const contract = await raffleContract();
       const response = await contract.fetchEndedRaffles();
 
-      response.forEach((item) => {
-        const shit = item[0].toLowerCase()+item[1];
-        const image = "https://tacotribe.s3.ap-south-1.amazonaws.com/raffles/"+shit;
-        console.log(image);
-
-        if(item[0] != "0x0000000000000000000000000000000000000000")
-          setEndedRaffles((prev) => [...prev, [...item, image]]);
-      });
+      setEndedRaffles(response.filter(item => item[0] !== ethers.constants.AddressZero));
     }
     catch(err){
       console.log(err);
@@ -111,17 +92,17 @@ export default function Raffle() {
 
       {isConnected && isClient && <main className="flex flex-col items-center overflow-hidden gap-10 w-screen max-[1240px]:h-fit relative">
         <div className="relative w-[50%] max-md:w-[90%] pt-16 mt-10 ">
-          <Image width={1920} height={1080} src={banner} className="h-full" />
+          <Image width={2801} height={520} src={banner} alt="Taco Raffle" className="w-full h-auto" />
         </div>
         <div className="text-black text-center">
-          <h1 className="text-4xl max-sm:px-10 max-sm:text-3xl">Purchase Tickets Using<span className=" inline-block ml-2 "><Image className="w-10" width={100} height={100} src={guacLogo}></Image></span> $Guac!</h1>
+          <h1 className="text-4xl max-sm:px-10 max-sm:text-3xl">Purchase Tickets Using<span className=" inline-block ml-2 "><Image alt="" className="w-10" width={100} height={100} src={guacLogo}></Image></span> $Guac!</h1>
 
           <div className="flex flex-wrap gap-4 item-center justify-center mt-10">
             { raffles.map((item, i)=>(
-              <RaffleFetcher data={item} number={i} />
+              <RaffleFetcher key={item[0] + ":" + item[1]} data={item} number={i} />
             ))}
             {raffles.length == 0 && <div className="bg-gradient-to-b from-purple-500 to-lime-400 shadow-xl shadow-black/40 h-fit w-fit rounded-2xl border-2 border-black p-5 mx-auto flex items-center justify-center">
-                <Image width={1920} height={1080} src={noraffle} className="w-96 border-2 border-black bg-white rounded-lg "/>
+                <Image width={1920} height={1080} src={noraffle} alt="Raffle coming soon" className="w-96 border-2 border-black bg-white rounded-lg "/>
                 </div>}
           </div>
 
@@ -130,8 +111,8 @@ export default function Raffle() {
           <h1 className="text-5xl">PREVIOUS WINNERS:</h1>
           
           <div className="flex flex-wrap gap-4 items-center justify-center relative h-full mx-auto mt-10">
-            {endedRaffles.reverse().slice(endedRaffles.length-4, endedRaffles.length-1).map((item, i)=>(
-              <PastWinners data={item}/>
+            {endedRaffles.slice().reverse().slice(endedRaffles.length-4, endedRaffles.length-1).map((item, i)=>(
+              <PastWinners key={item[0] + ":" + item[1] + ":" + i} data={item}/>
             ))}
             {endedRaffles.length == 0 && <h2>NOTHING TO LOOK AT</h2>}
           </div>

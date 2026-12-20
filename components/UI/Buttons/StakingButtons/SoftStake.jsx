@@ -17,7 +17,7 @@ const claimUp = "/art/claimUp.png"
 const claimDown = "/art/claimDown.png"
 
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 import setApprovalForAll from './setApproval';
 

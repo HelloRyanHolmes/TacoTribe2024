@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { useGlobalContext } from "../../../context/MainContext";
 
-const loaderGif = "/art/projectImages/taco_collection/taco.png"
+const loaderGif = "/art/ui/loading.gif"
 
 const Loader = () => {
 

@@ -4,7 +4,7 @@ import abi from "../../../../utils/newAbis/babyTacosabi";
 
 import Swal from 'sweetalert2';
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 export async function babyTacosSetup(address) {
     

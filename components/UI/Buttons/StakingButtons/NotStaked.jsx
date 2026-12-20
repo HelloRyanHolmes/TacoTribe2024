@@ -11,7 +11,7 @@ import { useAccount } from "wagmi";
 import setApprovalForAll from "./setApproval";
 
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 
 export default function NotStaked({ holding, tacoType }) {

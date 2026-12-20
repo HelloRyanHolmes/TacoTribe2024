@@ -23,7 +23,7 @@ const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
 const claimNFTUp = "/art/projectImages/staking/Red-Button-UP.png"
 const claimNFTDown = "/art/projectImages/staking/Red-Button-dOWN.png"
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 
 export default function StakeTemplate({ tacoType }) {

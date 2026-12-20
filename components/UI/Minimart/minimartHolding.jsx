@@ -1,7 +1,7 @@
+import CollectionArt from "../CollectionArt";
 import { EvmChain } from "@moralisweb3/common-evm-utils";
 import { ethers } from "ethers";
 import Moralis from "moralis";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import Swal from 'sweetalert2';
 import { useAccount } from "wagmi";
@@ -9,7 +9,7 @@ import { contractAdds } from "../../../utils/contractAdds";
 import erc721abi from "../../../utils/newAbis/erc721abi";
 import minimartabi from "../../../utils/newAbis/minimartabi";
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 
 export default function MinimartHolding({ contractAddress, listed }) {
@@ -179,7 +179,7 @@ export default function MinimartHolding({ contractAddress, listed }) {
 
             const name = metadata["name"];
             const img = metadata["image"];
-            const image = "https://cloudflare-ipfs.com/ipfs/" + img.substr(7);
+            const image = img?.startsWith("ipfs://") ? "https://ipfs.filebase.io/ipfs/" + img.slice(7) : img;
 
 
             arr.push({ name, image, tokenId });
@@ -233,7 +233,7 @@ export default function MinimartHolding({ contractAddress, listed }) {
       {displayNFT.map((item) => (
         <div className="bg-red-300 border-4 w-fit mx-auto border-black rounded-2xl py-3 px-2 shadow-xl shadow-black/60">
           <div className="w-40 h-40 mx-auto">
-            <Image src={item.image} width={1920} height={1080} className="w-[100%] rounded-2xl border-2 border-black mx-auto" />
+            <CollectionArt address={contractAddress} tokenId={item.tokenId} name={item.name} metadataImage={item.image} className="w-[100%] rounded-2xl border-2 border-black mx-auto" />
           </div>
           <h1>{item.name}</h1>
           <button onClick={() => {

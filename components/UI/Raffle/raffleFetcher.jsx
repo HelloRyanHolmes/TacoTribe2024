@@ -1,3 +1,4 @@
+import CollectionArt from "../CollectionArt";
 import { contractAdds } from "../../../utils/contractAdds"
 import raffleabi from "../../../utils/newAbis/raffleabi"
 import erc721abi from "../../../utils/newAbis/erc721abi"
@@ -14,7 +15,6 @@ export default function RaffleFetcher({data, number}){
     const[contractAdd, setContractAdd] = useState("");
     const[tokenId, setTokenId] = useState(null);
     const [amount, setAmount] = useState(1);
-    const [image, setImage] = useState("");
     const [ticketsSold, setTicketsSold] = useState(0);
     const [entrants, setEntrants] = useState(0);
     const [winner, setWinner] = useState("");
@@ -35,10 +35,6 @@ export default function RaffleFetcher({data, number}){
         setLimitPerWallet(Number(data[6]));
         setPrice(String(ethers.utils.formatEther(String(data[7]))))
         setLink(data[8])
-        setImage(data[10]);
-    
-        // setId(data[11]);
-        // setImage(data[9])
       },[])
 
     const [loadingNFTs, setLoadingNFTs] = useState(false);
@@ -152,8 +148,8 @@ export default function RaffleFetcher({data, number}){
         <div className="flex">
             <div className="bg-gradient-to-b from-purple-500 shadow-xl shadow-black/40 to-lime-400 py-2 px-2 rounded-2xl border-2 border-black w-full p-2 mx-auto">
             {loadingNFTs && <div className="mx-auto flex items-center justify-center"> <InfinitySpin className="translate-x-10" visible={true} width="200" color="#ffffff" ariaLabel="infinity-spin-loading" /><h1>Fetching data...</h1></div>}
-                {console.log("IMAGE IS HEREEEEE", name,  image)}
-                <Image width={1920} height={1080} className="w-80 bg-white  mx-auto rounded-2xl border-2 border-black" src={image}/>
+                <CollectionArt address={data[0]} tokenId={data[1]} name={(name || "Prize") + " #" + data[1]}
+                  className="w-80 max-w-[85vw] aspect-square object-contain bg-white mx-auto rounded-2xl border-2 border-black" />
                 <h2 className="text-2xl bg-white w-fit mx-auto px-4 rounded-full my-2 border-2 border-black">{name} #{tokenId}</h2>
                 <a target="_blank" className="text-blue-500 underline" href={link}>Check Item</a>
 

@@ -15,8 +15,8 @@ const bgConnected = "/art/projectImages/taco-raffles/marketLive.png";
 const bgMobile = "/art/projectImages/taco-raffles/marketBgMobile.png";
 const bgMobileConnected = "/art/projectImages/taco-raffles/marketLiveMobile.png";
 
-const banner = "/art/projectImages/taco-raffles/marketHeader-edited2.png";
-const guacLogo = "/art/projectImages/staking/Guac-logo-small.png";
+const banner = "/art/ui/minimart.png";
+const guacLogo = "/art/ui/guac-coin.png";
 
 const buyUp = "/art/buttons/buyUp.svg"
 const buyDown = "/art/buttons/buyDown.svg"
@@ -54,7 +54,7 @@ export default function Minimart() {
 
       {/* {isConnected && isClient && <main className=" flex flex-col items-center overflow-x-hidden gap-10 w-screen h-screen relative">
         <div className="relative w-[50%] max-md:w-[90%] pt-10 mt-16">
-          <Image width={1920} height={1080} src={banner} className="object-cover h-full" />
+          <Image width={3000} height={460} src={banner} alt="MiniMart" className="w-full h-auto" />
         </div>
         <div className="text-black text-center">
           <h1 className="text-5xl">Purchase NFTs Using<span className=" inline-block ml-2 -mb-1 shadow-lg rounded-full shadow-black/50"><Image width={40} height={40} src={guacLogo}></Image></span> $Guac!</h1>
@@ -89,7 +89,7 @@ export default function Minimart() {
       } */}
       <div className="relative z-10 text-center top-[6rem]">
         <div className="relative w-[50%] max-md:w-[90%] mx-auto">
-          <Image width={1920} height={1080} src={banner} className="object-cover h-full mb-5" />
+          <Image width={3000} height={460} src={banner} alt="MiniMart" className="w-full h-auto mb-5" />
         </div>
         {isConnected && isClient && <MinimartAggregator />}
         {/* <Image width={1920} height={1080} src={contruction} className="w-[20rem] mx-auto"/>

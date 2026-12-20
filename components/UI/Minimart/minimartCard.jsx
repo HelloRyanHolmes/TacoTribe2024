@@ -3,7 +3,7 @@
 import Image from "next/image";
 
 
-const guacLogo = "/art/projectImages/staking/Guac-logo-small.png";
+const guacLogo = "/art/ui/guac-coin.png";
 
 const buyUp = "/art/buttons/buyUp.svg"
 const buyDown = "/art/buttons/buyDown.svg"

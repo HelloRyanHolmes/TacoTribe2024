@@ -1,5 +1,6 @@
 "use client"
 
+import MintArtwork from "./MintArtwork";
 import { ethers } from "ethers"
 import Image from 'next/image'
 import { useState, useEffect } from "react"
@@ -14,11 +15,9 @@ import { useGlobalContext } from "../../../../context/MainContext"
 import { useAccount } from 'wagmi'
 import Swal from 'sweetalert2'
 
-const claimUp = "/art/buttons/Mint_Button_UP.svg"
-const claimDown = "/art/buttons/Mint_Button_DOWN.svg"
 
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 async function sauceMintSetup() {
 
@@ -140,8 +139,7 @@ export default function SauceMint() {
             {!paused && <button onClick={() => { isConnected && setAmountBoxShow(true) }} className=" absolute bg-transparent z-10 w-screen h-screen"></button>}
 
             {/* <button onClick={() => { isConnected && setAmountBoxShow(true) }} className={` md:hidden max-[950px]:block group cursor-pointer absolute z-20 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2`}>
-                <Image width={80} height={80} src={claimUp} alt="home" className={"w-40 group-hover:hidden"} />
-                <Image width={80} height={80} src={claimDown} alt="home" className={"w-40 hidden group-hover:block"} />
+                <MintArtwork />
             </button> */}
 
             <div className="bg-yellow-400 text-center translate-y-32 px-4 py-2 text-xl rounded-xl border-2 text-black border-yellow-600 w-fit flex mx-auto">
@@ -172,8 +170,7 @@ export default function SauceMint() {
                             </button>
                         </div>
                         <button onClick={mint} className='mt-5 group'>
-                            <Image width={80} height={80} src={claimUp} alt="home" className={"w-40 group-hover:hidden"} />
-                            <Image width={80} height={80} src={claimDown} alt="home" className={"w-40 hidden group-hover:block"} />
+                            <MintArtwork />
                         </button>
                     </div>
                 </div>}

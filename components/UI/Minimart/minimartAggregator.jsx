@@ -1,3 +1,4 @@
+import CollectionArt from "../CollectionArt";
 import MinimartHolding from "./minimartHolding";
 
 import { contractAdds } from "../../../utils/contractAdds";
@@ -7,13 +8,12 @@ import minimartabi from "../../../utils/newAbis/minimartabi";
 import { LineWave, MutatingDots } from "react-loader-spinner";
 
 import { ethers } from "ethers";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import Swal from 'sweetalert2';
 
 import { useAccount } from "wagmi";
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 export default function MinimartAggregator() {
 
@@ -237,11 +237,10 @@ export default function MinimartAggregator() {
 
             const name = nameFirst+ " #"+tokenId;
 
-            const img = "https://tacotribe.s3.ap-south-1.amazonaws.com/raffles/"+contractAdd.toLowerCase()+tokenId;;
             const price = ethers.utils.formatEther(String(data[i][3]));
             const owner = String(data[i][2]);
 
-            setDisplayNFT(oldArray =>[...oldArray, { name, tokenId, img, price, owner, i }]);
+            setDisplayNFT(oldArray =>[...oldArray, { name, tokenId, contractAdd, price, owner, i }]);
             
           }
           catch(err){
@@ -325,7 +324,7 @@ export default function MinimartAggregator() {
         <div className="flex gap-x-5 items-center flex-wrap">
           {displayNFT.map((item) => (
             <div className="mx-auto">
-              <div className="p-1.5 w-fit mx-auto rounded-3xl shadow-xl shadow-black/30 bg-white relative z-[1]"><Image width={1920} height={1080} src={item.img} className="shadow-md bg-white shadow-black/30 w-52 h-52 mx-auto rounded-2xl relative z-[2] border-2 border-black" /></div>
+              <div className="p-1.5 w-fit mx-auto rounded-3xl shadow-xl shadow-black/30 bg-white relative z-[1]"><CollectionArt address={item.contractAdd} tokenId={item.tokenId} name={item.name} className="shadow-md bg-white shadow-black/30 w-52 h-52 mx-auto rounded-2xl relative z-[2] border-2 border-black" /></div>
               <div className="bg-gradient-to-b from-[#fa9292] to-[#f6c461] w-60 px-5 -translate-y-24 shadow-2xl shadow-black/60 pt-28 border-2 border-black rounded-2xl">
                 <h1 className="text-black text-xl rounded-t-xl bg-white w-fit px-3 mx-auto border-2 border-black border-b-0">{item.name}</h1>
                 <h1 className="text-black bg-yellow-400 border-[2px] py-2 rounded-2xl border-black">{item.price} $GUAC</h1>

@@ -1,8 +1,8 @@
+import CollectionArt from "../CollectionArt";
 import raffleabi from "../../../utils/newAbis/raffleabi"
 import erc721abi from "../../../utils/newAbis/erc721abi"
 import { contractAdds } from "../../../utils/contractAdds"
 import {useState, useEffect} from "react"
-import Image from "next/image"
 
 import {ethers} from "ethers";
 
@@ -10,15 +10,12 @@ export default function PastWinners({data}){
 
     const [winnerAddress, setWinnerAddress] = useState("");
     const [nftName, setNftName] = useState("");
-    const [nftImage, setNftImage] = useState("");
     const [tokenId, setTokenId] = useState(null);
 
     useEffect(()=>{
         setERC721(data[0]);
         setTokenId(Number(data[1]));
         setWinnerAddress(data[2]);
-        setNftImage(data[3]);
-        console.log("HELELELELEL")
     },[])
 
     async function setERC721(contractAdd){
@@ -39,8 +36,9 @@ export default function PastWinners({data}){
     return(
         <>
             <div className="bg-green-400 p-3 mb-10 text-center grid grid-cols-1 w-72 rounded-2xl text-white border-2 border-black">
-            <div className="bg-white w-full row-span-3 h-48 border-2 border-black rounded-lg overflow-hidden">
-                {nftImage != "" && <Image width={1920} height={1080} className="mx-auto h-full col-span-2 bg-white w-full border-2 object-cover" src={nftImage}/>}
+            <div className="bg-white w-full row-span-3 aspect-square border-2 border-black rounded-lg overflow-hidden">
+                <CollectionArt address={data[0]} tokenId={data[1]} name={(nftName || "Prize") + " #" + data[1]}
+                  className="mx-auto h-full bg-white w-full object-contain" />
             </div>
                 
                 <div className="col-span-1">

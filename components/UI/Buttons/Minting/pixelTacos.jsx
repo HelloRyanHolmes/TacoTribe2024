@@ -1,5 +1,6 @@
 "use client"
 
+import MintArtwork from "./MintArtwork";
 import Image from 'next/image'
 
 import { ethers } from "ethers"
@@ -12,10 +13,8 @@ import { useGlobalContext } from "../../../../context/MainContext"
 
 import { useAccount } from 'wagmi'
 
-const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
-const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
 
-const error = "/art/projectImages/contructiontaco.png"
+const error = "/art/ui/oops.png"
 
 export async function pixelMintSetup() {
 
@@ -121,8 +120,7 @@ export default function PixelMint() {
             <button onClick={mint} className=" hidden md:block absolute cursor-pointer w-full h-full "></button>
 
             <button onClick={mint} className=' md:hidden group cursor-pointer absolute z-10 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2'>
-                <Image width={80} height={80} src={claimUp} alt="home" className={"w-40 group-hover:hidden"} />
-                <Image width={80} height={80} src={claimDown} alt="home" className={"w-40 hidden group-hover:block"} />
+                <MintArtwork />
             </button>
 
             <div className="bg-yellow-400 text-center translate-y-32 px-4 py-2 text-xl rounded-xl border-2 text-black border-yellow-600 w-fit flex mx-auto">
