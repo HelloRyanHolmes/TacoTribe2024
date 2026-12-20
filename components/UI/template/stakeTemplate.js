@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CollectionPortrait from "../Staking/CollectionPortrait";
 
 import Swal from 'sweetalert2';
 
@@ -11,20 +11,11 @@ import { contractAdds } from "../../../utils/contractAdds";
 import sauceInfoabi from "../../../utils/newAbis/sauceInfoabi"
 import HardStake from "../Buttons/StakingButtons/HardStake";
 import SoftStake from "../Buttons/StakingButtons/SoftStake";
-import sauce from "../../../assets/sauceStake.png"
 import abinew from "../../../utils/newAbis/consolidationabi";
 import NotStaked from "../Buttons/StakingButtons/NotStaked";
 import { useAccount } from "wagmi";
 import { RiLoader5Fill } from "react-icons/ri";
 
-
-const guacos = "/art/projectImages/staking/guacos.png"
-const doodle = "/art/projectImages/staking/doodle.png"
-const gvsc = "/art/collections/7.png"
-const pixelDoodledTaco = "/art/collections/4.png"
-const pixelTaco = "/art/collections/3.png"
-const tacoTribe = "/art/collections/0.png"
-const babyTaco = "/art/projectImages/staking/babies.png"
 
 const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
 const claimDown = "/art/projectImages/staking/Tan-Button-DOWN.png"
@@ -36,7 +27,6 @@ const error = "/art/projectImages/contructiontaco.png"
 
 
 export default function StakeTemplate({ tacoType }) {
-  const [img, setImg] = useState("")
   const [balance, setBalance] = useState(0);
   const [reward, setReward] = useState(0)
   const[holdingValue, setHoldingValue] = useState([]);
@@ -47,7 +37,6 @@ export default function StakeTemplate({ tacoType }) {
 
   const { setLoader, refreshGuac } = useGlobalContext();
 
-  const imgArr = [tacoTribe, doodle, "", pixelTaco, pixelDoodledTaco, babyTaco, guacos, gvsc, sauce];
   const nameArr = ["Taco Tribe", "Doodle Tacos", "", "Pixel Tacos", "Pixel Doodle Tacos", "Baby Tacos", "Guaco Tribe", "Guac vs Sour Cream", "Taco Sauce"]
   const rewardAmount = [10, 10, 0, 3, 3, 5, 5, 5, 5];
 
@@ -83,7 +72,7 @@ export default function StakeTemplate({ tacoType }) {
         imageWidth: 200,
         imageHeight: 200,
         imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh ðŸ˜­',
+        confirmButtonText: 'Bruh 😭',
         confirmButtonColor: "#facc14",
         customClass: {
           container: "border-8 border-black",
@@ -98,7 +87,6 @@ export default function StakeTemplate({ tacoType }) {
   const handleContract = async (tacoType) => {
     setLoading(true);
     try{
-      setImg(imgArr[tacoType]);
       const contract = await contractSetup();
       const arr = [];
       
@@ -146,10 +134,7 @@ export default function StakeTemplate({ tacoType }) {
   return (
     <div>
       <div className="w-[95%] md:w-[700px] mx-auto bg-yellow-400 mb-10 overflow-hidden items-center justify-center grid grid-cols-2 max-md:grid-flow-row max-md:grid-cols-1 gap-x-5 p-5 rounded-[32px]">
-        <div className="h-64 my-auto flex flex-col items-center justify-center">
-          <Image alt="taco" width={500} height={500} src={img} className={`object-cover object-center ${tacoType !== 0 && tacoType !== 3 && tacoType !== 4 ? "w-[70%]": "w-[90%]"}`} />
-
-        </div>
+        <CollectionPortrait type={tacoType} name={nameArr[tacoType]} />
         <div className="flex flex-col max-md:text-center max-md:items-center gap-2 h-fit w-[80%] mx-auto my-auto">
           <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >{nameArr[tacoType]}</h2></div>
           <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >Available Tacos: {Number(balance)}</h2></div>

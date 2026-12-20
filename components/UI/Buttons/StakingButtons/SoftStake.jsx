@@ -49,7 +49,7 @@ const SoftStake = ({ holding, tacoType }) => {
         imageWidth: 200,
         imageHeight: 200,
         imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh ðŸ˜­',
+        confirmButtonText: 'Bruh 😭',
         confirmButtonColor: "#facc14",
         customClass: {
           container: "border-8 border-black",
