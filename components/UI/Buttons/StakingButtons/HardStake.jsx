@@ -1,3 +1,4 @@
+import TokenArt from "./TokenArt";
 import { ethers } from "ethers"
 import Image from "next/image"
 import { useEffect, useState } from 'react'
@@ -40,7 +41,7 @@ const HardStake = ({ tacoType }) => {
         imageWidth: 200,
         imageHeight: 200,
         imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh 😭',
+        confirmButtonText: 'Bruh ðŸ˜­',
         confirmButtonColor: "#facc14",
         customClass: {
           container: "border-8 border-black",
@@ -207,7 +208,7 @@ const HardStake = ({ tacoType }) => {
         imageWidth: 200,
         imageHeight: 200,
         imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh 😭',
+        confirmButtonText: 'Bruh ðŸ˜­',
         confirmButtonColor: "#facc14",
         customClass: {
           container: "border-8 border-black",
@@ -240,10 +241,9 @@ const HardStake = ({ tacoType }) => {
     
           if (isOwner) {
             const name = "Taco #" + tokenId;
-            const img = "https://cloudflare-ipfs.com/ipfs/bafybeicrkpi7ejh2dabsndjnlrm2xgg65dj2qa4e3jh5bdbvfarmaqdkv4/" + tokenId + ".png";
             const unclaimedAmount = Number(ethers.utils.formatEther(String(await stakingContract.hardStakingRewards(tacoType, tokenId))));
 
-            dispArr.push({ tokenId, img, name, unclaimedAmount })
+            dispArr.push({ tokenId, name, unclaimedAmount })
           }
         }))
     
@@ -262,10 +262,9 @@ const HardStake = ({ tacoType }) => {
 
         if (isOwner) {
           const name = "Pixel Taco #" + tokenId;
-          const img = "https://cloudflare-ipfs.com/ipfs/bafybeib2rme47vsbkaroqwuqidhswujjztevjhrc3ac6tg5ywwshhmfiya/" + tokenId + ".png";
           const unclaimedAmount = Number(ethers.utils.formatEther(String(await stakingContract.hardStakingRewards(tacoType, tokenId))));
 
-          dispArr.push({ tokenId, img, name, unclaimedAmount })
+          dispArr.push({ tokenId, name, unclaimedAmount })
         }
       }))
 
@@ -284,10 +283,9 @@ const HardStake = ({ tacoType }) => {
 
         if (isOwner) {
           const name = "Doodled Tacos #" + tokenId;
-          const img = "https://cloudflare-ipfs.com/ipfs/bafybeife2zu3n76ktqtn7myxpm2pfd3uhsxpxbg2gkaen2bssdh3rr47ly/" + tokenId + ".png";
           const unclaimedAmount = Number(ethers.utils.formatEther(String(await stakingContract.hardStakingRewards(tacoType, tokenId))));
 
-          dispArr.push({ tokenId, img, name, unclaimedAmount })
+          dispArr.push({ tokenId, name, unclaimedAmount })
         }
       }))
 
@@ -306,10 +304,9 @@ const HardStake = ({ tacoType }) => {
 
         if (isOwner) {
           const name = "Pixel Doodle Tacos #" + tokenId;
-          const img = "https://cloudflare-ipfs.com/ipfs/bafybeifgtr33q3k6t5b45gyp3hxloselihxqqj3qo4pamhyzpen54qizni/" + tokenId + ".png";
           const unclaimedAmount = Number(ethers.utils.formatEther(String(await stakingContract.hardStakingRewards(tacoType, tokenId))));
 
-          dispArr.push({ tokenId, img, name, unclaimedAmount })
+          dispArr.push({ tokenId, name, unclaimedAmount })
         }
       }))
 
@@ -328,10 +325,9 @@ const HardStake = ({ tacoType }) => {
 
         if (isOwner) {
           const name = "Baby Taco #" + tokenId;
-          const img = "https://cloudflare-ipfs.com/ipfs/bafybeifwjny44u7xizu7xkuuqfhbchlj427nctrvhrzgmwkvicyg34czym/" + tokenId + ".png";
           const unclaimedAmount = Number(ethers.utils.formatEther(String(await stakingContract.hardStakingRewards(tacoType, tokenId))));
 
-          dispArr.push({ tokenId, img, name, unclaimedAmount })
+          dispArr.push({ tokenId, name, unclaimedAmount })
         }
       }))
 
@@ -350,10 +346,9 @@ const HardStake = ({ tacoType }) => {
 
         if (isOwner) {
           const name = "Guaco Tribe #" + tokenId;
-          const img = "https://cloudflare-ipfs.com/ipfs/bafybeig5rzdjulqlq3j2ei2cg6edm5jrs36blz6hxyqr6ugfhz7x2yv4ve/" + tokenId + ".png";
           const unclaimedAmount = Number(ethers.utils.formatEther(String(await stakingContract.hardStakingRewards(tacoType, tokenId))));
 
-          dispArr.push({ tokenId, img, name, unclaimedAmount })
+          dispArr.push({ tokenId, name, unclaimedAmount })
         }
       }))
 
@@ -372,10 +367,9 @@ const HardStake = ({ tacoType }) => {
 
         if (isOwner) {
           const name = "GUAC VS SOUR CREAM #" + tokenId;
-          const img = "https://cloudflare-ipfs.com/ipfs/bafybeiabezqfvn3tpfilcpcfogpnmee27zchafallgdgx2gvbw3dtzagfy/" + tokenId + ".png";
           const unclaimedAmount = Number(ethers.utils.formatEther(String(await stakingContract.hardStakingRewards(tacoType, tokenId))));
 
-          dispArr.push({ tokenId, img, name, unclaimedAmount })
+          dispArr.push({ tokenId, name, unclaimedAmount })
         }
       }));
       setDisplayNFT(dispArr);
@@ -408,7 +402,7 @@ const HardStake = ({ tacoType }) => {
         {
           displayNFT?.map((item) => (
             <div className='bg-green-400 border-4 rounded-2xl border-black p-4'>
-              <Image alt='taco' width={1080} height={1080} className='w-60 mx-auto rounded-2xl border-2 border-black' src={item.img} />
+              <TokenArt key={tacoType + ':' + item.tokenId} type={tacoType} tokenId={item.tokenId} name={item.name} />
               <h2 className='text-black text-[1.7rem] mt-4'>{item.name}</h2>
               <h2 className='text-black text-lg'>{item.unclaimedAmount} $GUAC</h2>
               <button onClick={() => { claim(item.tokenId) }} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full">

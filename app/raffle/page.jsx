@@ -1,5 +1,6 @@
 'use client'
 
+import PageBackground from "../../components/PageBackground";
 import Image from "next/image";
 
 import { useAccount } from 'wagmi'
@@ -17,6 +18,7 @@ const contruction = "/art/projectImages/contructiontaco.png"
 
 const bg = "/art/projectImages/taco-raffles/raffleBg.png";
 const bgConnected = "/art/projectImages/taco-raffles/raffleLive.png";
+const bgMobileConnected = "/art/projectImages/taco-raffles/raffleLiveMobile.png";
 const bgMobile = "/art/projectImages/taco-raffles/raffleBgMobile.png";
 
 const banner = "/art/projectImages/taco-raffles/raffleHeader-edited2.png";
@@ -102,16 +104,12 @@ export default function Raffle() {
   return (
     <>
       {/* Background */}
-      <div className="fixed top-0 left-0 w-screen h-full z-0 bg-[#d1ffc3] md:block overflow-x-hidden">
-        <div className="relative h-full">
-          {!isConnected && isClient && <Image width={1920} height={1080} src={bg} className="object-cover max-sm:hidden h-full" />}
-          {isConnected && isClient && <Image width={1920} height={1080} src={bgConnected} className="object-cover max-sm:hidden h-full" />}
-          {!isConnected && isClient && <Image width={1920} height={1080} src={bgMobile} className="object-cover sm:hidden h-full" />}
-          {/* {isConnected && isClient && <Image width={1920} height={1080} src={bgMobileConnected} className="object-cover sm:hidden " />} */}
-        </div>
-      </div>
+      <PageBackground
+        desktop={isClient && isConnected ? bgConnected : bg}
+        mobile={isClient && isConnected ? bgMobileConnected : bgMobile}
+      />
 
-      {isConnected && isClient && <main className="flex flex-col items-center overflow-hidden gap-10 w-screen max-[1240px]:bg-[#d1ffc3] max-[1240px]:h-fit relative">
+      {isConnected && isClient && <main className="flex flex-col items-center overflow-hidden gap-10 w-screen max-[1240px]:h-fit relative">
         <div className="relative w-[50%] max-md:w-[90%] pt-16 mt-10 ">
           <Image width={1920} height={1080} src={banner} className="h-full" />
         </div>

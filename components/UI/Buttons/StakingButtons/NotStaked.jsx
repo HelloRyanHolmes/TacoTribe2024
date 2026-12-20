@@ -1,3 +1,4 @@
+import TokenArt from "./TokenArt";
 import { ethers } from "ethers";
 import Image from "next/image";
 import { useEffect, useState } from 'react';
@@ -45,7 +46,7 @@ export default function NotStaked({ holding, tacoType }) {
         imageWidth: 200,
         imageHeight: 200,
         imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh 😭',
+        confirmButtonText: 'Bruh ðŸ˜­',
         confirmButtonColor: "#facc14",
         customClass: {
           container: "border-8 border-black",
@@ -204,9 +205,8 @@ export default function NotStaked({ holding, tacoType }) {
             if (stakeType == 0) {
   
               const name = "Taco #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeicevvfu6rlnbelaraoq2aqatqv3ckvbn7voyct3kpzwvh6vk2uuna/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -218,9 +218,8 @@ export default function NotStaked({ holding, tacoType }) {
   
             if (stakeType == 0) {
               const name = "Doodled Tacos #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeiff7usz2tof4jja6z4relcrqvnz3kp4sfs44nwkj3qxzfy4ci5cou/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -232,9 +231,8 @@ export default function NotStaked({ holding, tacoType }) {
   
             if (stakeType == 0) {
               const name = "Pixel Taco #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeib2rme47vsbkaroqwuqidhswujjztevjhrc3ac6tg5ywwshhmfiya/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -247,9 +245,8 @@ export default function NotStaked({ holding, tacoType }) {
             if (stakeType == 0) {
   
               const name = "Baby Taco #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeifwjny44u7xizu7xkuuqfhbchlj427nctrvhrzgmwkvicyg34czym/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -262,9 +259,8 @@ export default function NotStaked({ holding, tacoType }) {
             if (stakeType == 0) {
   
               const name = "Pixel Doodle Tacos #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeih7qjqxglnrzg6yyhkitpzvulahi3ia7jpzo3ecfoesslgngexpcy/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -277,9 +273,8 @@ export default function NotStaked({ holding, tacoType }) {
             if (stakeType == 0) {
   
               const name = "Guaco Tribe #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeihbcsohuhng2wk6l6ur3wcucl4437b5osssgl43ittlwwpje4mire/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -292,10 +287,9 @@ export default function NotStaked({ holding, tacoType }) {
             if (stakeType == 0) {
   
               const name = "GUAC vs SOUR CREAM #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeiabezqfvn3tpfilcpcfogpnmee27zchafallgdgx2gvbw3dtzagfy/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
   
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -308,10 +302,9 @@ export default function NotStaked({ holding, tacoType }) {
             if (stakeType == 0) {
   
               const name = "Taco Sauce #" + holding[i].tokenId;
-              const img = "https://gateway.lighthouse.storage/ipfs/bafybeieqanzbnawjkis6ehnhlwbsrkntgtcfkx257gfbmyt7mjrwiilqz4/" + holding[i].tokenId + ".png";
               const tokenId = holding[i].tokenId;
   
-              dispArr.push({ name, tokenId, img, tacoType })
+              dispArr.push({ name, tokenId, tacoType })
             }
           }
           setDisplayNFT(dispArr);
@@ -349,7 +342,7 @@ export default function NotStaked({ holding, tacoType }) {
         {
           displayNFT.map((item) => (
             <div className='bg-red-500 border-4 rounded-2xl border-black p-4'>
-              <Image alt='taco' width={1080} height={1080} className='w-60 mx-auto rounded-2xl border-2 border-black' src={item.img} />
+              <TokenArt key={tacoType + ':' + item.tokenId} type={tacoType} tokenId={item.tokenId} name={item.name} />
               <h2 className='text-black text-[1.7rem] mt-4'>{item.name}</h2>
               <button onClick={() => { softStake(item.tokenId) }} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full">
                 Soft Stake

@@ -1,65 +1,21 @@
-"use client"
+import sauceUp from "../../../assets/stakeSauceUp.png"
+import sauceDown from "../../../assets/stakeSauceDown.png"
 
-import Image from 'next/image'
-import { useEffect, useState } from 'react'
-
-const StakingButton = ({ upImage, downImage, selected, changeButton, type }) => {
-
-    const[name, setName] = useState("Taco Tribe");
-
-    function getName(){
-        switch(type){
-            case 0:
-                setName("Taco Tribe");
-                break;
-            case 1:
-                setName("Doodle Tacos")
-                break;
-            case 3: 
-                setName("Pixel Tacos");
-                break;
-            case 5: 
-                setName("Baby Tacos");
-                break;
-            case 4:
-                setName("Doodle Pixel")  
-                break;
-            case 6:
-                setName("Guaco Tribe");
-                break;
-            case 7:
-                setName("Guac vs Sour");
-                break;
-            case 8:
-                setName("Taco Sauce");
-                break;
-            default:
-                console.log("ERROR LMAO");      
-        }   
-    }
-
-    useEffect(()=>{
-        getName();
-    },[type, selected])
-
-    if (!selected)
-        return (<div className='text-center'>
-            <button onClick={() => changeButton(type)} className='group cursor-pointer text-black'>
-                <Image width={200} height={80} src={upImage} alt="home" className={"w-20 group-hover:hidden"} />
-                <Image width={200} height={80} src={downImage} alt="home" className={"w-20 hidden group-hover:block"} />
-            </button>
-            <h1 className='text-black text-xs'>{name}</h1>
-        </div>
-        )
-    
-    else
-        return (<div className='text-center'>
-            <button className='cursor-pointer'>
-                <Image width={200} height={80} src={downImage} alt="home" className={"w-20"} />
-            </button>
-            <h1 className='text-black text-xs'>{name}</h1>
-        </div>
-        )
+export default function StakingButton({ type, name, selected, changeButton }) {
+  return (
+    <button type="button" aria-pressed={selected} onClick={() => !selected && changeButton(type)}
+      className="group flex w-20 flex-col items-center justify-end gap-2 rounded-lg text-xs text-black focus-visible:outline-2">
+      {type === 8 ? (
+        <span className="relative flex h-10 items-end">
+          <img alt="" src={sauceUp.src} className={selected ? 'hidden' : 'group-hover:hidden'} />
+          <img alt="" src={sauceDown.src} className={selected ? 'block' : 'hidden group-hover:block'} />
+        </span>
+      ) : (
+        <span className={`flex h-9 w-full items-center justify-center rounded-full border-2 border-indigo-950 bg-yellow-400 transition-transform group-hover:translate-y-1 group-hover:shadow-none ${selected ? 'translate-y-1 shadow-inner ring-2 ring-red-500' : 'shadow-[0_4px_0_#e87e20,0_6px_0_#262249]'}`}>
+          <img alt="" width="32" height="32" className="h-8 w-8 rounded-md object-contain" src={`/art/collections/${type}.png`} />
+        </span>
+      )}
+      <span>{name}</span>
+    </button>
+  )
 }
-
-export default StakingButton

@@ -20,10 +20,10 @@ import { RiLoader5Fill } from "react-icons/ri";
 
 const guacos = "/art/projectImages/staking/guacos.png"
 const doodle = "/art/projectImages/staking/doodle.png"
-const gvsc = "/art/buttons/guacvscreamUP.png"
-const pixelDoodledTaco = "/art/buttons/pixelDoodUP.png"
-const pixelTaco = "/art/buttons/pixelTacoUP.png"
-const tacoTribe = "/art/buttons/Taco-Tribe-UP.png"
+const gvsc = "/art/collections/7.png"
+const pixelDoodledTaco = "/art/collections/4.png"
+const pixelTaco = "/art/collections/3.png"
+const tacoTribe = "/art/collections/0.png"
 const babyTaco = "/art/projectImages/staking/babies.png"
 
 const claimUp = "/art/projectImages/staking/Tan-Button-UP.png"
@@ -83,7 +83,7 @@ export default function StakeTemplate({ tacoType }) {
         imageWidth: 200,
         imageHeight: 200,
         imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh 😭',
+        confirmButtonText: 'Bruh ðŸ˜­',
         confirmButtonColor: "#facc14",
         customClass: {
           container: "border-8 border-black",

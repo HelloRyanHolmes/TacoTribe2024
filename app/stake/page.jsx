@@ -39,16 +39,10 @@ export default function Stake() {
   }
 
   return (
-    <div className="overflow-x-hidden">
+    <div className="min-h-screen overflow-x-hidden bg-amber-50">
 
-      {/* <div className="absolute top-0 left-0 w-screen h-screen z-0 ">
-        <div className="relative w-full px-20 mt-20">
-          <Image width={1920} height={1080} src={banner} className="object-cover h-full" />
-        </div>
-      </div> */}
-
-      <div className="relative lg:w-[70%] mx-auto pt-20">
-        <Image width={1920} height={1080} src={banner} className="object-cover h-full" />
+      <div className="relative mx-auto w-full max-w-[1920px] px-4 pt-20">
+        <Image width={1920} height={1080} src={banner} alt="Stake Tacos" className="h-auto w-full" />
       </div>
 
       {!isConnected && isClient && <div className=" min-h-screen">

@@ -1,5 +1,5 @@
 "use client"
-import Image from "next/image";
+import PageBackground from "../components/PageBackground";
 
 const bg = "/art/projectImages/taco_collection/taco-truck-night.png";
 const bgConnected = "/art/projectImages/taco_collection/tacoOpen.png";
@@ -24,16 +24,10 @@ export default function Home() {
     <>
       
       {/* Background */}
-      <div className="absolute top-0 left-0 w-screen h-screen z-0 md:block max-h-screen overflow-hidden">
-
-        <div className="relative h-full">
-          {!isConnected && isClient && <Image width={1920} height={1080} src={bg} className="object-cover max-sm:hidden w-full h-full" />}
-          {isConnected && isClient && <Image width={1920} height={1080} src={bgConnected} className="object-cover max-sm:hidden w-full h-full scale-110" />}
-          {!isConnected && isClient && <Image width={1920} height={1080} src={bgMobile} className="object-cover sm:hidden h-full" />}
-          {isConnected && isClient && <Image width={1920} height={1080} src={bgMobileConnected} className="object-cover sm:hidden h-full" />}
-        </div>
-
-      </div>
+      <PageBackground
+        desktop={isClient && isConnected ? bgConnected : bg}
+        mobile={isClient && isConnected ? bgMobileConnected : bgMobile}
+      />
 
       <a href="https://opensea.io/collection/tacotribenfts" target="_blank" className="text-2xl z-[2000] absolute bottom-4 left-4 md:hidden rounded-full bg-white p-[1px]">
         <SiOpensea className="text-blue-500 text-3xl hover:scale-[1.10] duration-200 " />

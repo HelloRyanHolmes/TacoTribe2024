@@ -1,5 +1,6 @@
 'use client'
 
+import PageBackground from "../../components/PageBackground";
 import Image from "next/image";
 
 
@@ -12,7 +13,7 @@ import MinimartAggregator from "../../components/UI/Minimart/minimartAggregator"
 import bg from "../../assets/marketBg.gif";
 const bgConnected = "/art/projectImages/taco-raffles/marketLive.png";
 const bgMobile = "/art/projectImages/taco-raffles/marketBgMobile.png";
-// const bgMobileConnected = "/art/projectImages/taco-raffles/marketLiveMobile.png";
+const bgMobileConnected = "/art/projectImages/taco-raffles/marketLiveMobile.png";
 
 const banner = "/art/projectImages/taco-raffles/marketHeader-edited2.png";
 const guacLogo = "/art/projectImages/staking/Guac-logo-small.png";
@@ -46,14 +47,10 @@ export default function Minimart() {
     <>
 
       {/* Background */}
-      <div className="fixed top-0 left-0 w-screen h-screen z-0 md:block max-sm:bg-[#bad533] overflow-x-hidden">
-        <div className="relative h-full">
-          {!isConnected && isClient && <Image width={1920} height={1080} src={bg} className="object-cover max-sm:hidden h-full" />}
-          {isConnected && isClient && <Image width={1920} height={1080} src={bgConnected} className="object-cover max-sm:hidden h-full" />}
-          {!isConnected && isClient && <Image width={1920} height={1080} src={bgMobile} className="object-cover sm:hidden h-full" />}
-          {/* {isConnected && isClient && <Image width={1920} height={1080} src={bgMobileConnected} className="object-cover sm:hidden h-full" />} */}
-        </div>
-      </div>
+      <PageBackground
+        desktop={isClient && isConnected ? bgConnected : bg}
+        mobile={isClient && isConnected ? bgMobileConnected : bgMobile}
+      />
 
       {/* {isConnected && isClient && <main className=" flex flex-col items-center overflow-x-hidden gap-10 w-screen h-screen relative">
         <div className="relative w-[50%] max-md:w-[90%] pt-10 mt-16">

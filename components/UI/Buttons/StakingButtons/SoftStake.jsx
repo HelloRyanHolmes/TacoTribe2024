@@ -1,3 +1,4 @@
+import TokenArt from "./TokenArt";
 import Image from "next/image";
 import { useEffect, useState } from 'react';
 
@@ -48,7 +49,7 @@ const SoftStake = ({ holding, tacoType }) => {
         imageWidth: 200,
         imageHeight: 200,
         imageAlt: "Taco OOPS!",
-        confirmButtonText: 'Bruh 😭',
+        confirmButtonText: 'Bruh ðŸ˜­',
         confirmButtonColor: "#facc14",
         customClass: {
           container: "border-8 border-black",
@@ -208,12 +209,10 @@ const SoftStake = ({ holding, tacoType }) => {
           if (stakeType == 1) {
 
             const name = "Taco #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeicevvfu6rlnbelaraoq2aqatqv3ckvbn7voyct3kpzwvh6vk2uuna/" + holding[i].tokenId + ".png";
-            // console.log(img);
             const tokenId = holding[i].tokenId;
             // console.log(tokenId);
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -225,10 +224,9 @@ const SoftStake = ({ holding, tacoType }) => {
 
           if (stakeType == 1) {
             const name = "Doodled Tacos #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeiff7usz2tof4jja6z4relcrqvnz3kp4sfs44nwkj3qxzfy4ci5cou/" + holding[i].tokenId + ".png";
             const tokenId = holding[i].tokenId;
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -240,10 +238,9 @@ const SoftStake = ({ holding, tacoType }) => {
 
           if (stakeType == 1) {
             const name = "Pixel Taco #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeib2rme47vsbkaroqwuqidhswujjztevjhrc3ac6tg5ywwshhmfiya/" + holding[i].tokenId + ".png";
             const tokenId = holding[i].tokenId;
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -256,10 +253,9 @@ const SoftStake = ({ holding, tacoType }) => {
           if (stakeType == 1) {
 
             const name = "Baby Taco #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeifwjny44u7xizu7xkuuqfhbchlj427nctrvhrzgmwkvicyg34czym/" + holding[i].tokenId + ".png";
             const tokenId = holding[i].tokenId;
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -272,10 +268,9 @@ const SoftStake = ({ holding, tacoType }) => {
           if (stakeType == 1) {
 
             const name = "Pixel Doodle Tacos #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeih7qjqxglnrzg6yyhkitpzvulahi3ia7jpzo3ecfoesslgngexpcy/" + holding[i].tokenId + ".png";
             const tokenId = holding[i].tokenId;
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -288,10 +283,9 @@ const SoftStake = ({ holding, tacoType }) => {
           if (stakeType == 1) {
 
             const name = "Guaco Tribe #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeihbcsohuhng2wk6l6ur3wcucl4437b5osssgl43ittlwwpje4mire/" + holding[i].tokenId + ".png";
             const tokenId = holding[i].tokenId;
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -304,10 +298,9 @@ const SoftStake = ({ holding, tacoType }) => {
           if (stakeType == 1) {
 
             const name = "GUAC vs SOUR CREAM #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeiabezqfvn3tpfilcpcfogpnmee27zchafallgdgx2gvbw3dtzagfy/" + holding[i].tokenId + ".png";
             const tokenId = holding[i].tokenId;
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -320,10 +313,9 @@ const SoftStake = ({ holding, tacoType }) => {
           if (stakeType == 1) {
 
             const name = "Taco Sauce #" + holding[i].tokenId;
-            const img = "https://gateway.lighthouse.storage/ipfs/bafybeieqanzbnawjkis6ehnhlwbsrkntgtcfkx257gfbmyt7mjrwiilqz4/" + holding[i].tokenId + ".png";
             const tokenId = holding[i].tokenId;
             const unclaimedAmount = holding[i].guac;
-            dispArr.push({ name, tokenId, img, unclaimedAmount, tacoType })
+            dispArr.push({ name, tokenId, unclaimedAmount, tacoType })
           }
         }
         setDisplayNFT(dispArr);
@@ -375,7 +367,7 @@ const SoftStake = ({ holding, tacoType }) => {
         {
           displayNFT.map((item) => (
             <div className='bg-yellow-400 border-4 rounded-2xl border-black p-4'>
-              <Image alt='taco' width={1080} height={1080} className='w-60 mx-auto rounded-2xl border-2 border-black' src={item.img} />
+              <TokenArt key={tacoType + ':' + item.tokenId} type={tacoType} tokenId={item.tokenId} name={item.name} />
               <h2 className='text-black text-[1.7rem] mt-4'>{item.name}</h2>
               <h2 className='text-black text-lg'>{item.unclaimedAmount} $GUAC</h2>
               <button onClick={()=>{claim(item?.tokenId)}} className=' group cursor-pointer '>
