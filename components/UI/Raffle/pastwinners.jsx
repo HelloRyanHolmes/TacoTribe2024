@@ -14,7 +14,7 @@ export default function PastWinners({data}){
 
     useEffect(()=>{
         setERC721(data[0]);
-        setTokenId(Number(data[1]));
+        setTokenId(String(data[1]));
         setWinnerAddress(data[2]);
     },[])
 

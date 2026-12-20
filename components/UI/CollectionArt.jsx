@@ -16,9 +16,9 @@ export default function CollectionArt({ address, tokenId, name, className, metad
   const type = types.get(contract)
   const id = String(tokenId)
   const original = type === 0 && prizes.has(id) ? '/art/prizes/' + id + '.png' : undefined
-  const fallback = type === undefined
-    ? metadataImage || 'https://tacotribe.s3.ap-south-1.amazonaws.com/raffles/' + contract + id
-    : undefined
+  const discovery = '/api/nft-art/' + contract + '/' + id
+  const fallback = typeof metadataImage === 'string' && metadataImage.startsWith('https://')
+    ? metadataImage : undefined
   return <TokenArt key={contract + ':' + id} type={type} tokenId={id} name={name}
-    original={original} fallback={fallback} className={className} />
+    original={original} discovery={discovery} fallback={fallback} className={className} />
 }

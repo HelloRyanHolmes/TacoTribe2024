@@ -212,43 +212,25 @@ export default function MinimartAggregator() {
   async function displayListedNFTs() {
     try {
       setLoadingNFTs(true);
-      // const contract = await setERC721Contract();
-
-      
       const minimartContract = await minimartContractSetup();
-      
       const data = await minimartContract.fetchData();
+      // Preserve the original contract index even when empty slots are skipped.
+      const items = data.map(([contractAdd, id, owner, price], i) => ({
+        contractAdd, tokenId: String(id), owner, price: ethers.utils.formatEther(price), i,
+      })).filter(item => item.contractAdd !== ethers.constants.AddressZero);
 
-      console.log(data);
-      
-      for (let i = 0; i < data.length; i++) {
-        
-        const contract = await setERC721(data[i][0]);
-        
-        const contractAdd = data[i][0];
-        
-        if (contractAdd.toUpperCase() != "0X0000000000000000000000000000000000000000") {
-          console.log("helloooooo", contractAdd);
-          const tokenId = String(data[i][1]);
-          const nameFirst = await contract.name();
-
-
-          try{
-
-            const name = nameFirst+ " #"+tokenId;
-
-            const price = ethers.utils.formatEther(String(data[i][3]));
-            const owner = String(data[i][2]);
-
-            setDisplayNFT(oldArray =>[...oldArray, { name, tokenId, contractAdd, price, owner, i }]);
-            
-          }
-          catch(err){
-            // i--;
-            console.log(err);
-          }
-          
+      // A missing ERC-721 name must never block this or any later image.
+      setDisplayNFT(items.map(item => ({ ...item, name: 'NFT #' + item.tokenId })));
+      const names = new Map();
+      for (const { contractAdd } of items) {
+        if (!names.has(contractAdd)) {
+          names.set(contractAdd, setERC721(contractAdd).then(contract => contract.name()).catch(() => 'NFT'));
         }
+      }
+      for (const [contractAdd, pending] of names) {
+        pending.then(name => setDisplayNFT(current => current.map(item =>
+          item.contractAdd === contractAdd ? { ...item, name: name + ' #' + item.tokenId } : item
+        )));
       }
       setLoadingNFTs(false);
     }
@@ -284,7 +266,7 @@ export default function MinimartAggregator() {
 
         if (contractAdd.toLowerCase() == selectedAddress.toLowerCase()) {
           console.log("hvfghdrgfgch", contractAdd.toLowerCase(), selectedAddress)
-          const tokenId = Number(data[i][1]);
+          const tokenId = String(data[i][1]);
           console.log("hello", tokenId);
           arr[i] = tokenId;
         }
@@ -323,7 +305,7 @@ export default function MinimartAggregator() {
     
         <div className="flex gap-x-5 items-center flex-wrap">
           {displayNFT.map((item) => (
-            <div className="mx-auto">
+            <div key={item.contractAdd + ":" + item.tokenId + ":" + item.i} className="mx-auto">
               <div className="p-1.5 w-fit mx-auto rounded-3xl shadow-xl shadow-black/30 bg-white relative z-[1]"><CollectionArt address={item.contractAdd} tokenId={item.tokenId} name={item.name} className="shadow-md bg-white shadow-black/30 w-52 h-52 mx-auto rounded-2xl relative z-[2] border-2 border-black" /></div>
               <div className="bg-gradient-to-b from-[#fa9292] to-[#f6c461] w-60 px-5 -translate-y-24 shadow-2xl shadow-black/60 pt-28 border-2 border-black rounded-2xl">
                 <h1 className="text-black text-xl rounded-t-xl bg-white w-fit px-3 mx-auto border-2 border-black border-b-0">{item.name}</h1>

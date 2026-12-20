@@ -27,7 +27,7 @@ export default function RaffleFetcher({data, number}){
     useEffect(()=>{
         setContractAdd(data[0]);
         setERC721(data[0])
-        setTokenId(Number(data[1]));
+        setTokenId(String(data[1]));
         setEntrants(Number(data[2]));
         setTicketsSold(Number(data[3]));
         setLimit(Number(data[4]));

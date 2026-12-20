@@ -165,26 +165,17 @@ export default function MinimartHolding({ contractAddress, listed }) {
       });
 
       const arr = [];
-
-      for (let i = 0; i < response.toJSON().result.length; i++) {
-
-        if (response.toJSON().result[i].token_address.toLowerCase() == contractAddress.toLowerCase()) {
-          const tokenId = Number(response.toJSON().result[i].token_id);
-          console.log("I am listed", listed);
-
-
-          if (!listed.includes(tokenId)) {
-
-            const metadata = JSON.parse(response.toJSON().result[i].metadata);
-
-            const name = metadata["name"];
-            const img = metadata["image"];
-            const image = img?.startsWith("ipfs://") ? "https://ipfs.filebase.io/ipfs/" + img.slice(7) : img;
-
-
-            arr.push({ name, image, tokenId });
-          }
+      const listedIds = new Set((listed || []).map(String));
+      for (const nft of response.toJSON().result) {
+        if (nft.token_address.toLowerCase() !== contractAddress.toLowerCase()) continue;
+        const tokenId = String(nft.token_id);
+        if (listedIds.has(tokenId)) continue;
+        let metadata = nft.metadata;
+        if (typeof metadata === 'string') {
+          try { metadata = JSON.parse(metadata); } catch { metadata = null; }
         }
+        const name = typeof metadata?.name === 'string' ? metadata.name : 'NFT #' + tokenId;
+        arr.push({ name, image: metadata?.image, tokenId });
       }
       setDisplayNFT(arr);
     }
@@ -231,7 +222,7 @@ export default function MinimartHolding({ contractAddress, listed }) {
         }} className="h-8 ml-2 w-8 bg-red-400 hover:bg-red-500 rounded-full  border-2 border-black">x</button>
       </div>}
       {displayNFT.map((item) => (
-        <div className="bg-red-300 border-4 w-fit mx-auto border-black rounded-2xl py-3 px-2 shadow-xl shadow-black/60">
+        <div key={item.tokenId} className="bg-red-300 border-4 w-fit mx-auto border-black rounded-2xl py-3 px-2 shadow-xl shadow-black/60">
           <div className="w-40 h-40 mx-auto">
             <CollectionArt address={contractAddress} tokenId={item.tokenId} name={item.name} metadataImage={item.image} className="w-[100%] rounded-2xl border-2 border-black mx-auto" />
           </div>
