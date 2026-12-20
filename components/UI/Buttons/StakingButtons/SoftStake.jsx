@@ -1,3 +1,4 @@
+import { activeSigner } from "../../../../utils/activeSigner"
 import TokenArt from "./TokenArt";
 import Image from "next/image";
 import { useMemo } from "react"
@@ -20,7 +21,7 @@ const claimDown = "/art/claimDown.png"
 
 const error = "/art/ui/oops.png"
 
-import setApprovalForAll from './setApproval';
+
 
 const SoftStake = ({ holding, tacoType }) => {
   const { address, isConnected } = useAccount();
@@ -30,12 +31,9 @@ const SoftStake = ({ holding, tacoType }) => {
   const { setLoader, refreshGuac } = useGlobalContext();
 
   async function stakingSetup() {
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-    const signer = provider.getSigner();
-
     try {
+      const signer = await activeSigner(address)
       const contract = new ethers.Contract(add, stakingabi, signer);
-      setLoader(false);
 
       return contract;
     }
@@ -206,23 +204,23 @@ const SoftStake = ({ holding, tacoType }) => {
            <h1 className="text-black text-[1.5rem]">Soft Stake a Taco to start earning <span className="text-lime-600">$GUAC</span></h1>
            </div>}
         {displayNFT.length > 0 && 
-          <button onClick={claimAll} className='group cursor-pointer'>
-            <Image width={800} height={800} src={claimAllUp} alt="home" className={"w-40 group-hover:hidden"} />
-            <Image width={800} height={800} src={claimAllDown} alt="home" className={"w-40 hidden group-hover:block"} />
+          <button aria-label="Claim all" onClick={claimAll} className='group cursor-pointer'>
+            <Image width={800} height={800} src={claimAllUp} alt="" className={"w-40 group-hover:hidden"} />
+            <Image width={800} height={800} src={claimAllDown} alt="" className={"w-40 hidden group-hover:block"} />
           </button>
         }
         {/* {displayNFT.length > 0 && <button onClick={hardStakeAll} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full">Hard Stake All</button>} */}
       </div>
-      <div className="flex flex-row flex-wrap justify-center w-full gap-10">
+      <div className="stake-cards flex flex-row flex-wrap justify-center w-full gap-10">
         {
           displayNFT.map((item) => (
             <div key={tacoType + ':' + item.tokenId} className='bg-yellow-400 border-4 rounded-2xl border-black p-4'>
               <TokenArt type={tacoType} tokenId={item.tokenId} name={item.name} />
               <h2 className='text-black text-[1.7rem] mt-4'>{item.name}</h2>
               <h2 className='text-black text-lg'>{item.unclaimedAmount} $GUAC</h2>
-              <button onClick={()=>{claim(item?.tokenId)}} className=' group cursor-pointer '>
-                <Image width={800} height={800} src={claimUp} alt="home" className={"w-40 group-hover:hidden"} />
-                <Image width={800} height={800} src={claimDown} alt="home" className={"w-40 hidden group-hover:block"} />
+              <button aria-label={"Claim for " + item.name} onClick={()=>{claim(item?.tokenId)}} className=' group cursor-pointer '>
+                <Image width={800} height={800} src={claimUp} alt="" className={"w-40 group-hover:hidden"} />
+                <Image width={800} height={800} src={claimDown} alt="" className={"w-40 hidden group-hover:block"} />
               </button>
               {/* <button onClick={() => { hardStake(item.tokenId) }} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full">
                 Hard Stake

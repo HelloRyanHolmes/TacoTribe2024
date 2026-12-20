@@ -37,7 +37,7 @@ export default function Minimart() {
       />
 
       {isClient && !isConnected && <MarketLoop />}
-      <div className="relative z-10 text-center top-[6rem]">
+      <div className="market-content relative z-10 text-center min-[1200px]:pt-24">
         <div className="relative w-[50%] max-md:w-[90%] mx-auto">
           <Image width={3000} height={460} src={banner} alt="MiniMart" className="w-full h-auto mb-5" />
         </div>

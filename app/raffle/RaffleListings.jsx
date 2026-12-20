@@ -35,14 +35,14 @@ export default function RaffleListings({ address }) {
   }, [address])
 
   return (
-    <main className="flex flex-col items-center overflow-hidden gap-10 w-screen max-[1240px]:h-fit relative">
-        <div className="relative w-[50%] max-md:w-[90%] pt-16 mt-10 ">
+    <main className="raffle-listings flex flex-col items-center gap-10 w-full max-[1240px]:h-fit relative">
+        <div className="relative w-[50%] max-md:w-[90%] pt-20 md:pt-16 md:mt-10 ">
           <Image width={2801} height={520} src={banner} alt="Taco Raffle" className="w-full h-auto" />
         </div>
         <div className="text-black text-center">
           <h1 className="text-4xl max-sm:px-10 max-sm:text-3xl">Purchase Tickets Using<span className=" inline-block ml-2 "><Image alt="" className="w-10" width={100} height={100} src={guacLogo}></Image></span> $Guac!</h1>
 
-          <div className="flex flex-wrap gap-4 item-center justify-center mt-10">
+          <div className="flex flex-wrap gap-4 item-center justify-center mt-5 md:mt-10">
             {raffles === null && <p>Loading raffles...</p>}
             {raffles === undefined && <p>Could not load raffles. Please refresh.</p>}
             {raffles?.map((item, i)=>(
@@ -54,10 +54,10 @@ export default function RaffleListings({ address }) {
           </div>
 
         </div>
-        <div className=" text-black translate-y-5 text-center">
+        <div className=" text-black mt-5 text-center">
           <h1 className="text-5xl">PREVIOUS WINNERS:</h1>
 
-          <div className="flex flex-wrap gap-4 items-center justify-center relative h-full mx-auto mt-10">
+          <div className="flex flex-wrap gap-4 items-center justify-center relative mx-auto mt-5 md:mt-10">
             {endedRaffles === null && <p>Loading winners...</p>}
             {endedRaffles === undefined && <p>Could not load winners. Please refresh.</p>}
             {endedRaffles?.slice().reverse().slice(endedRaffles.length-4, endedRaffles.length-1).map((item, i)=>(

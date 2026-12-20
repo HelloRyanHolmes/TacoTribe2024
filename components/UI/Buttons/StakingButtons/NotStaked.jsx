@@ -1,3 +1,4 @@
+import { activeSigner } from "../../../../utils/activeSigner"
 import TokenArt from "./TokenArt";
 import { ethers } from "ethers";
 import Image from "next/image";
@@ -9,7 +10,7 @@ import { contractAdds } from '../../../../utils/contractAdds';
 import stakingabi from '../../../../utils/newAbis/stakingabi';
 
 import { useAccount } from "wagmi";
-import setApprovalForAll from "./setApproval";
+
 
 
 const error = "/art/ui/oops.png"
@@ -26,13 +27,9 @@ export default function NotStaked({ holding, tacoType }) {
   const add = contractAdds.staking;
 
   async function stakingSetup() {
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-
-    const signer = provider.getSigner();
-
     try {
+      const signer = await activeSigner(address)
       const contract = new ethers.Contract(add, stakingabi, signer);
-      setLoader(false);
 
       return contract;
     }
@@ -201,7 +198,7 @@ export default function NotStaked({ holding, tacoType }) {
         {/* {displayNFT.length > 0 && <button onClick={hardStakeAll} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full" >Hard Stake All</button>} */}
         {displayNFT.length > 0 && <button onClick={softStakeAll} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full" >Soft Stake All</button>}
       </div>
-      <div className="flex flex-wrap items-center justify-center w-full gap-10">
+      <div className="stake-cards flex flex-wrap items-center justify-center w-full gap-10">
         {
           displayNFT.map((item) => (
             <div key={tacoType + ':' + item.tokenId} className='bg-red-500 border-4 rounded-2xl border-black p-4'>

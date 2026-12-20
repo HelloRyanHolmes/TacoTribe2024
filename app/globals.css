@@ -33,3 +33,128 @@ body {
   scrollbar-width: none;
   /* for Firefox */
 }
+
+
+/* Keep the wallet controls visible inside the usable screen, including landscape. */
+.dapp-header {
+  padding-top: max(.5rem, env(safe-area-inset-top));
+  padding-inline: max(.5rem, env(safe-area-inset-left)) max(.5rem, env(safe-area-inset-right));
+}
+.dapp-header button, .phone-menu a { min-height: 44px; min-width: 44px; }
+.phone-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(4.5rem + env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+}
+.phone-menu nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 19rem;
+  margin: auto;
+  gap: .875rem;
+}
+.phone-menu a { display: grid; place-items: center; }
+.phone-menu img { width: 7rem; }
+body:has(.phone-menu), body:has(.quantity-dialog[open]) { overflow: hidden; }
+.quantity-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(300px, 94vw);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.quantity-dialog::backdrop { background: rgb(0 0 0 / .55); }
+.quantity-dialog button { min-height: 44px; min-width: 44px; }
+@media (max-width: 1199px) {
+  .dapp-header { background: rgb(255 251 235 / .96); border-bottom: 2px solid #251604; }
+  .wallet-row, .wallet-row > div, .wallet-pair { min-width: 0; }
+  .wallet-row, .wallet-pair { gap: clamp(3px, 1.2vw, 10px); }
+  .wallet-row { font-size: clamp(12px, 3.6vw, 16px); }
+  .wallet-row button, .guac-pill { padding-inline: clamp(4px, 1.6vw, 12px); line-height: 1.15; }
+  .wallet-row .chain-button { padding: 0; flex: none; justify-content: center; }
+  .wallet-row .account-button, .guac-pill {
+    overflow-wrap: anywhere;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    min-height: 40px;
+  }
+  .guac-pill { color: #365314; }
+  .wallet-row .account-button { max-width: 28vw; }
+  .wallet-row .guac-pill { max-width: 36vw; }
+  .mint-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(5.25rem + env(safe-area-inset-top)) .5rem 3.5rem;
+    gap: .6rem;
+    min-height: 100svh;
+  }
+  .mint-panel > div { transform: none; margin: 0; max-width: 100%; }
+  .mint-panel > button { display: none; }
+  .mint-panel > .phone-mint {
+    position: static;
+    display: block;
+    order: 1;
+    margin-block: auto;
+    transform: none;
+  }
+  .mint-panel > .phone-mint:active { transform: scale(.96); }
+  .mint-panel > .phone-mint:disabled { display: none; }
+  .mint-panel > .phone-mint img { pointer-events: none; }
+  .market-content { padding-top: calc(5rem + env(safe-area-inset-top)); }
+  .market-content h1, .raffle-listings h2, .stake-content h2 { overflow-wrap: anywhere; }
+  .market-content, .raffle-listings, .stake-content { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+  .stake-content { padding-top: env(safe-area-inset-top); }
+}
+@media (max-width: 767px) {
+  .stake-collections {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-inline: .4rem;
+    align-items: start;
+    max-width: 25rem;
+    margin: 1rem auto;
+    gap: .65rem .25rem;
+  }
+  .stake-collections button { width: 100%; min-height: 52px; line-height: 1.05; }
+  .stake-collections img { max-width: 80px; margin-inline: auto; }
+  .stake-content main, .stake-content main > div { width: 100%; }
+  .stake-tabs { width: min(94%, 360px); gap: 0; }
+  .stake-tabs button { min-height: 44px; padding-inline: .3rem; font-size: 1rem; }
+  .stake-cards, .stake-cards > div { min-width: 0; width: 100%; }
+  .stake-cards > div { max-width: 280px; }
+  .stake-cards img { max-width: 100%; }
+  .raffle-listings { gap: 1.5rem; padding-inline: .75rem; }
+  .raffle-listings > div { max-width: 100%; }
+  .raffle-listings h1 { font-size: 1.55rem; line-height: 1.15; padding-inline: 0; }
+  .raffle-listings a { display: inline-flex; align-items: center; min-height: 44px; }
+  .raffle-listings img { max-width: 100%; }
+  .market-content h3:empty { display: none; }
+}
+@media (max-width: 1199px) and (max-height: 480px) {
+  .phone-menu nav { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 28rem; gap: .4rem; }
+  .mint-panel { padding-block: 4.6rem 2.5rem; gap: .35rem; }
+  .mint-panel > div { padding-block: .25rem; font-size: 1rem; }
+}
+@media (min-width: 1200px) {
+  .dapp-header { padding: 1rem 2.5rem; }
+}
+
+.quantity-dialog button:disabled { opacity: .45; }
+.dapp-header .wallet-row { align-items: center; }
+@media (max-width: 1199px) { .dapp-header { padding-bottom: .5rem; } }
+.stake-tabs button, .stake-collections button, .phone-menu a { touch-action: manipulation; }
+@media (max-width: 1199px) {
+  .wallet-row .account-button { min-height: 44px; }
+  .wallet-row .guac-pill { min-height: 44px; }
+  .raffle-listings, .stake-content { scroll-padding-top: 5rem; }
+  html { scroll-padding-top: 5rem; }
+}

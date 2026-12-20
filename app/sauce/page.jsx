@@ -33,7 +33,7 @@ export default function Home() {
         mobile={isClient && isConnected ? bgMobileConnected : bgMobile}
       />
 
-      <main className=" w-screen h-screen relative">
+      <main className=" w-full min-h-[100svh] relative">
         <SauceMint/>
       </main>
 

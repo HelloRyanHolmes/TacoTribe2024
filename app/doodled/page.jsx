@@ -31,7 +31,7 @@ export default function Doodled() {
         desktop={isClient && isConnected ? bgConnected : bg}
         mobile={isClient && isConnected ? bgMobileConnected : bgMobile}
       />
-              <a href="https://opensea.io/collection/doodledtacos" target="_blank" className="text-2xl z-[2000] absolute bottom-4 left-4 md:hidden rounded-full bg-white p-[1px]">
+              <a href="https://opensea.io/collection/doodledtacos" target="_blank" className="text-2xl z-30 fixed bottom-4 left-4 min-[1200px]:hidden rounded-full bg-white p-[1px]">
                 <SiOpensea className="text-blue-500 text-3xl hover:scale-[1.10] duration-200 "/>
               </a>
 

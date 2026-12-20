@@ -1,5 +1,6 @@
 "use client"
 
+import { activeSigner } from "../../../../utils/activeSigner"
 import useMintInfo from "./useMintInfo"
 import MintArtwork from "./MintArtwork";
 import { ethers } from "ethers"
@@ -18,15 +19,12 @@ import { RiClockwise2Fill, RiTimeFill } from "react-icons/ri"
 
 const error = "/art/ui/oops.png"
 
-export async function tacoMintSetup() {
+export async function tacoMintSetup(address) {
 
     const add = contractAdds.tacoTribe;
 
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-
-    const signer = provider.getSigner();
-
     try {
+        const signer = await activeSigner(address)
         const contract = new ethers.Contract(add, abi, signer);
 
         return contract;
@@ -67,6 +65,7 @@ export default function TacoMint() {
     async function mint() {
         setLoader(true)
         const contract = await tacoMintSetup(address);
+        if (!contract) { setLoader(false); return }
 
         await contract.mint(amount, {value: ethers.utils.parseEther(String(price * amount)) }).then(
             (res) => {
@@ -111,7 +110,7 @@ export default function TacoMint() {
     }
 
     return (
-        <>
+        <section className="mint-panel">
             <button disabled onClick={() => { isConnected && setAmountBoxShow(true) }} className=" absolute bg-transparent z-10 w-screen h-screen"></button>
 
             {/* <button onClick={() => { isConnected && setAmountBoxShow(true) }} className={` md:hidden max-[950px]:block group cursor-pointer absolute z-20 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2`}>
@@ -146,6 +145,6 @@ export default function TacoMint() {
                         </button>
                     </div>
                 </div>}
-        </>
+        </section>
     )
 }

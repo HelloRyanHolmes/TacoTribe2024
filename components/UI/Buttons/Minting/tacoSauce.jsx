@@ -1,5 +1,7 @@
 "use client"
 
+import { activeSigner } from "../../../../utils/activeSigner"
+import QuantityDialog from "../../QuantityDialog"
 import useMintInfo from "./useMintInfo"
 import MintArtwork from "./MintArtwork";
 import { ethers } from "ethers"
@@ -17,13 +19,11 @@ import Swal from 'sweetalert2'
 
 const error = "/art/ui/oops.png"
 
-async function sauceMintSetup() {
+async function sauceMintSetup(address) {
 
     const add = contractAdds.sauce;
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-    const signer = provider.getSigner();
-
     try {
+        const signer = await activeSigner(address)
         const contract = new ethers.Contract(add, abi, signer);
         return contract;
     }
@@ -59,7 +59,8 @@ export default function SauceMint() {
 
     async function mint() {
         setLoader(true)
-        const contract = await sauceMintSetup();
+        const contract = await sauceMintSetup(address);
+        if (!contract) { setLoader(false); return }
         console.log("inside mint", contract);
         await contract.safeMint(amount).then(
             (res) => {
@@ -108,12 +109,12 @@ export default function SauceMint() {
     }
 
     return (
-        <>
+        <section className="mint-panel">
             {!paused && <button onClick={() => { isConnected && setAmountBoxShow(true) }} className=" absolute bg-transparent z-10 w-screen h-screen"></button>}
 
-            {/* <button onClick={() => { isConnected && setAmountBoxShow(true) }} className={` md:hidden max-[950px]:block group cursor-pointer absolute z-20 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2`}>
+            {!paused && isConnected && <button onClick={() => setAmountBoxShow(true)} className="phone-mint hidden group">
                 <MintArtwork />
-            </button> */}
+            </button>}
 
             <div className="bg-yellow-400 text-center translate-y-32 px-4 py-2 text-xl rounded-xl border-2 text-black border-yellow-600 w-fit flex mx-auto">
                 Minted: {supply}/200
@@ -128,25 +129,22 @@ export default function SauceMint() {
             </div>
 
             {amountBoxShow &&
-                <div className="bg-yellow-400 z-20 border-2 border-black rounded-2xl w-[300px] px-0 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-2xl shadow-black">
-                    <div className="relative flex flex-col items-center justify-center w-full h-full p-5 pt-10">
-                        <h2 onClick={() => { setAmountBoxShow(false) }} className="absolute top-0 right-0 cursor-pointer m-2 mx-4 text-black hover:text-red-600 transform hover:scale-125 transition-all duration-200 ease-in-out">x</h2>
-                        {/* <input placeholder="0" type="number" onKeyDown={(e) => { e.preventDefault() }} step={1} min={0} onChange={handleamountChange} value={amount} className="text-black border-2 border-black p-5 py-4 text-center text-3xl block h-fit w-full rounded-xl">
-                        </input> */}
+                <QuantityDialog close={() => setAmountBoxShow(false)}>
+                    <div className="relative flex flex-col items-center w-full p-4 pt-12">
                         <div className="grid grid-flow-col grid-cols-3 items-center gap-5">
-                            <button onClick={() => { changeAmount(-1) }} className="p-3">
-                                <Image width={1920} height={1080} src={arrowright} className="w-[3rem] rotate-180" />
+                            <button disabled={amount <= 1} aria-label="Decrease quantity" onClick={() => { changeAmount(-1) }} className="p-3">
+                                <Image width={1920} height={1080} src={arrowright} alt="" className="w-[3rem] rotate-180" />
                             </button>
                             <div className="text-[2.5rem] text-center text-black">{amount}</div>
-                            <button onClick={() => { changeAmount(1) }} className="p-3">
-                                <Image width={1920} height={1080} src={arrowright} className="w-[3rem]" />
+                            <button aria-label="Increase quantity" onClick={() => { changeAmount(1) }} className="p-3">
+                                <Image width={1920} height={1080} src={arrowright} alt="" className="w-[3rem]" />
                             </button>
                         </div>
-                        <button onClick={mint} className='mt-5 group'>
+                        <button onClick={() => { setAmountBoxShow(false); mint() }} className='mt-5 group'>
                             <MintArtwork />
                         </button>
                     </div>
-                </div>}
-        </>
+                </QuantityDialog>}
+        </section>
     )
 }

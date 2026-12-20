@@ -40,15 +40,15 @@ export default function Stake() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-amber-50">
+    <div className="stake-content min-h-screen bg-amber-50">
 
       <div className="relative mx-auto w-full max-w-[1920px] px-4 pt-20">
         <Image width={1920} height={1080} priority src={banner} alt="Stake Tacos" className="h-auto w-full" />
       </div>
 
-      {!isConnected && isClient && <div className=" min-h-screen">
+      {!isConnected && isClient && <div className=" px-3">
         <Image src={error} alt="" width={1920} height={1080} className="w-80 mx-auto my-8"/>
-        <h1 className="text-3xl text-black text-center">Seems like you are not connected.<br className=" max-lg:hidden"/><br/><span className="text-[3rem]">Please Connect Your Wallet!!!</span></h1>
+        <h1 className="text-xl md:text-3xl text-black text-center">Seems like you are not connected.<br className=" max-lg:hidden"/><br/><span className="text-3xl md:text-[3rem]">Please Connect Your Wallet!!!</span></h1>
       </div>}
 
       {isConnected && isClient && <>

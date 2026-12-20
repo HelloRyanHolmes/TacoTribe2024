@@ -7,7 +7,7 @@ const collections = [
 
 export default function StakeSwitcher({ changeButton, button }) {
   return (
-    <div className="my-6 flex w-full flex-wrap justify-center gap-2 lg:gap-5" role="group" aria-label="Staking collections">
+    <div className="stake-collections my-6 flex w-full flex-wrap justify-center gap-2 lg:gap-5" role="group" aria-label="Staking collections">
       {collections.map(([type, name]) => (
         <StakingButton key={type} type={type} name={name} selected={type === button} changeButton={changeButton} />
       ))}

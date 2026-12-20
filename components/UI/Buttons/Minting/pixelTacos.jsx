@@ -1,5 +1,6 @@
 "use client"
 
+import { activeSigner } from "../../../../utils/activeSigner"
 import useMintInfo from "./useMintInfo"
 import MintArtwork from "./MintArtwork";
 import Image from 'next/image'
@@ -16,15 +17,12 @@ import { useAccount } from 'wagmi'
 
 const error = "/art/ui/oops.png"
 
-export async function pixelMintSetup() {
+export async function pixelMintSetup(address) {
 
     const pixelAdd = contractAdds.pixelTacos;
     // console.log("Address", pixelAdd);
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-
-    const signer = provider.getSigner();
-
     try {
+        const signer = await activeSigner(address)
         const contract = new ethers.Contract(pixelAdd, pixelTacosabi, signer);
 
         return contract;
@@ -61,6 +59,7 @@ export default function PixelMint() {
         setLoader(true);
         if (isConnected) {
             const contract = await pixelMintSetup(address);
+            if (!contract) { setLoader(false); return }
 
             await contract.mint().then(
                 (res) => {
@@ -99,16 +98,16 @@ export default function PixelMint() {
     }
 
     return (
-        <>
+        <section className="mint-panel">
             <button onClick={mint} className=" hidden md:block absolute cursor-pointer w-full h-full "></button>
 
-            <button onClick={mint} className=' md:hidden group cursor-pointer absolute z-10 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2'>
+            <button disabled={!isConnected} onClick={mint} className='phone-mint md:hidden group cursor-pointer absolute z-10 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2'>
                 <MintArtwork />
             </button>
 
             <div className="bg-yellow-400 text-center translate-y-32 px-4 py-2 text-xl rounded-xl border-2 text-black border-yellow-600 w-fit flex mx-auto">
                 Minted: {supply}/8226
             </div>
-        </>
+        </section>
     )
 }

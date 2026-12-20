@@ -59,6 +59,18 @@ export default function Navbar() {
 
     const [openNav, setOpenNav] = useState(false);
     useEffect(() => setOpenNav(false), [params])
+    useEffect(() => {
+        if (!openNav) return
+        const wide = window.matchMedia("(min-width: 1200px)")
+        const close = () => setOpenNav(false)
+        const escape = event => { if (event.key === "Escape") close() }
+        wide.addEventListener("change", close)
+        document.addEventListener("keydown", escape)
+        return () => {
+            wide.removeEventListener("change", close)
+            document.removeEventListener("keydown", escape)
+        }
+    }, [openNav])
 
     const { address, isConnected, isDisconnected } = useAccount();
 
@@ -89,7 +101,7 @@ export default function Navbar() {
       ]
 
     return (<>
-        {openNav && <div onClick={event => { if (event.target.closest("a")) setOpenNav(false) }} className='fixed top-0 left-0 z-50 w-screen h-screen bg-yellow-400 flex flex-col gap-1 items-center justify-center'>
+        {openNav && <div onClick={event => { if (event.target.closest("a")) setOpenNav(false) }} className="phone-menu bg-yellow-400"><nav aria-label="Site navigation">
             <NavButton upImage={homeBtnUp} downImage={homeBtnDown} link={'https://www.nft.tacotribe.shop'} />
             <NavButton upImage={tacoBtnUp} downImage={tacoBtnDown} selected={params == "/" ? true : false} link={'/'} />
             <NavButton upImage={pixelTacoBtnUp} downImage={pixelTacoBtnDown} selected={params == "/pixelTaco" ? true : false} link={"/pixelTaco"} />
@@ -99,19 +111,19 @@ export default function Navbar() {
             <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
             <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
             <NavButton upImage={minimartBtnUp} downImage={minimartBtnDown} selected={params == "/minimart" ? true : false} link={"/minimart"} />
-        </div>}
+        </nav></div>}
 
-        <div suppressHydrationWarning={true} className="w-full flex items-center justify-between px-10 max-lg:px-2 fixed z-50 top-0 left-0 py-4">
+        <div suppressHydrationWarning={true} className="dapp-header w-full flex items-center justify-between fixed z-[70] top-0 left-0">
 
 
-            <div className='min-[890px]:hidden'>
-                <button onClick={() => { setOpenNav(prev => !prev) }} className='group cursor-pointer'>
+            <div className='min-[1200px]:hidden'>
+                <button aria-label={openNav ? "Close menu" : "Open menu"} aria-expanded={openNav} onClick={() => { setOpenNav(prev => !prev) }} className='group cursor-pointer'>
                     <Image width={80} height={80} src={backBtnUp} alt="home" className={"w-10 group-hover:hidden"} />
                     <Image width={80} height={80} src={backBtnDown} alt="home" className={"w-10 hidden group-hover:block"} />
                 </button>
             </div>
 
-            <div className="w-fit max-[890px]:hidden flex flex-row items-center justify-center gap-5 max-[1060px]:gap-2 max-lg:gap-1">
+            <div className="w-fit max-[1200px]:hidden flex flex-row items-center justify-center gap-5 max-[1060px]:gap-2 max-lg:gap-1">
                 <NavButton upImage={homeBtnUp} downImage={homeBtnDown} link={'https://www.nft.tacotribe.shop'} />
                 <NavButton upImage={tacoBtnUp} downImage={tacoBtnDown} selected={params == "/" ? true : false} link={'/'} />
                 <NavButton upImage={pixelTacoBtnUp} downImage={pixelTacoBtnDown} selected={params == "/pixelTaco" ? true : false} link={"/pixelTaco"} />
@@ -122,8 +134,8 @@ export default function Navbar() {
                 <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
                 <NavButton upImage={minimartBtnUp} downImage={minimartBtnDown} selected={params == "/minimart" ? true : false} link={"/minimart"} />
             </div>
-            <div suppressHydrationWarning={true} className='flex flex-row gap-2 items-center'>
-                {params !== "/raffle" && params !== "/sauce" && params !== "/minimart" && <a href={(link.find((item)=>item.path == params))?.link} target="_blank" className="bg-white rounded-full p-[1px] max-md:hidden text-2xl">
+            <div suppressHydrationWarning={true} className='wallet-row flex flex-row gap-2 items-center'>
+                {params !== "/raffle" && params !== "/sauce" && params !== "/minimart" && <a href={(link.find((item)=>item.path == params))?.link} target="_blank" className="bg-white rounded-full p-[1px] max-[1200px]:hidden text-2xl">
                         <SiOpensea className="text-blue-400 text-3xl hover:scale-[1.10] duration-200 " />
                       </a>}
                 <WalletConnectButton />

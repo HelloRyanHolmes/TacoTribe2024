@@ -4,7 +4,7 @@ import { ConnectButton } from '@rainbow-me/rainbowkit';
 
 export const WalletConnectButton = () => {
   return (
-    <div className='block'>
+    <div className="flex">
     <ConnectButton.Custom>
       {({
         account,
@@ -51,12 +51,12 @@ export const WalletConnectButton = () => {
                 );
               }
               return (
-                <div style={{ display: 'flex', gap: 12 }}>
+                <div className='wallet-pair flex gap-3'>
                   <button
                     onClick={openChainModal}
                     style={{ display: 'flex', alignItems: 'center' }}
                     type="button"
-                    className=' rounded-full'
+                    aria-label='Select network' className='chain-button rounded-full'
                   >
                     {chain.hasIcon && (
                       <div
@@ -80,11 +80,10 @@ export const WalletConnectButton = () => {
                     )}
                     {/* {chain.name} */}
                   </button>
-                  <button title='Click to view address' onClick={openAccountModal} type="button" className='bg-yellow-400 border-2 border-black text-black rounded-full px-3 py-1 shadow-xl transform transition duration-300 ease-in-out shadow-black/20 hover:-translate-y-1 hover:bg-yellow-200'>
-                    {/* {account.displayName} */}
+                  <button aria-label={'Wallet account ' + account.displayName} title={account.displayName} onClick={openAccountModal} type="button" className='account-button bg-yellow-400 border-2 border-black text-black rounded-full px-3 py-1 shadow-xl transform transition duration-300 ease-in-out shadow-black/20 hover:-translate-y-1 hover:bg-yellow-200'>
                     {account.displayBalance
-                      ? ` ${account.displayBalance.slice(0,account.displayBalance.length-5)} $POL`
-                      : ''}
+                      ? account.displayBalance.replace(/\s+(MATIC|POL)$/i, " POL")
+                      : account.displayName}
                   </button>
                 </div>
               );

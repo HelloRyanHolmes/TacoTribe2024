@@ -31,7 +31,7 @@ export default function GuacBalance(){
 
     return(
         <div className={`block`}>
-            <div className={`h-full bg-lime-300 px-3 py-1 rounded-full border-2 shadow-xl shadow-black/20 border-lime-800 flex items-center justify-center `}>
+            <div className={`guac-pill h-full bg-lime-300 px-3 py-1 rounded-full border-2 shadow-xl shadow-black/20 border-lime-800 flex items-center justify-center `}>
                 {address && <div  className=" text-lime-900 ">{`${guac.toFixed(2)} GUAC`}</div>}
             </div>
         </div>

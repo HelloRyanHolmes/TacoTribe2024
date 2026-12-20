@@ -1,3 +1,4 @@
+import { activeSigner } from "../../../utils/activeSigner"
 import CollectionArt from "../CollectionArt";
 import MinimartHolding from "./minimartHolding";
 
@@ -30,11 +31,8 @@ export default function MinimartAggregator() {
 
 
   async function setERC20() {
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-
-    const signer = provider.getSigner();
-
     try {
+      const signer = await activeSigner(address)
       const contract = new ethers.Contract(contractAdds.guacToken, erc20abi, signer);
 
       return contract;
@@ -52,10 +50,10 @@ export default function MinimartAggregator() {
       const allowance = await contract.allowance(address, contractAdds.minimart);
       console.log(Number(allowance));
 
-      if (allowance < ethers.utils.parseEther(String(price))) {
+      if (allowance.lt(ethers.utils.parseEther(String(price)))) {
 
         const resp = await contract.approve(contractAdds.minimart, ethers.utils.parseEther(String(price)));
-        resp.wait().then((res) => {
+        await resp.wait().then((res) => {
           buy(price, index);
         })
       }
@@ -67,16 +65,15 @@ export default function MinimartAggregator() {
     }
 
     catch (err) {
-      console.log(err);
-      setLoading(false);
+      setLoading(false)
+      Swal.fire({ icon: "error", text: "Check your wallet and Polygon network, then try again." })
     }
 
   }
 
   async function minimartContractSetup() {
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-    const signer = provider.getSigner();
     try {
+      const signer = await activeSigner(address)
       const contract = new ethers.Contract(contractAdds.minimart, minimartabi, signer);
       return contract;
     }
@@ -108,7 +105,7 @@ export default function MinimartAggregator() {
       const contract = await minimartContractSetup();
       const resp = await contract.buyMinimartItem(ethers.utils.parseEther(String(price)), index);
 
-      resp.wait().then(() => {
+      await resp.wait().then(() => {
         Swal.fire({
           icon: "success",
           title: "Item Bought",
@@ -140,7 +137,7 @@ export default function MinimartAggregator() {
       const contract = await minimartContractSetup();
       const resp = await contract.unListItem(item);
 
-      resp.wait().then(() => {
+      await resp.wait().then(() => {
         console.log(resp)
         Swal.fire({
           icon: "success",
@@ -210,7 +207,7 @@ export default function MinimartAggregator() {
   }, [retry, address])
 
   return (
-    <div className="relative w-[90%] mx-auto z-[-2]">
+    <div className="relative w-[90%] mx-auto">
       <div className="flex flex-row items-center justify-center w-full gap-5">
         <h3 className="text-black text-xl mb-10 grow px-4 py-1 bg-yellow-300 w-fit mx-auto border-2 border-black rounded-full"></h3>
         <h1 className="text-black text-3xl mb-10 px-4 py-1 bg-yellow-300 w-fit mx-auto border-2 border-black rounded-full">Listed NFTs</h1>
@@ -218,12 +215,12 @@ export default function MinimartAggregator() {
       </div>
       <div className="mt-5 w-full">
 
-        <div className="flex gap-x-5 items-center flex-wrap">
+        <div className="flex gap-5 items-center flex-wrap">
           {displayNFT.map((item) => (
-            <div key={item.contractAdd + ":" + item.tokenId + ":" + item.i} className="mx-auto">
+            <div key={item.contractAdd + ":" + item.tokenId + ":" + item.i} className="mx-auto max-w-full">
               <div className="p-1.5 w-fit mx-auto rounded-3xl shadow-xl shadow-black/30 bg-white relative z-[1]"><CollectionArt address={item.contractAdd} tokenId={item.tokenId} name={item.name} className="shadow-md bg-white shadow-black/30 w-52 h-52 mx-auto rounded-2xl relative z-[2] border-2 border-black" /></div>
-              <div className="bg-gradient-to-b from-[#fa9292] to-[#f6c461] w-60 px-5 -translate-y-24 shadow-2xl shadow-black/60 pt-28 border-2 border-black rounded-2xl">
-                <h1 className="text-black text-xl rounded-t-xl bg-white w-fit px-3 mx-auto border-2 border-black border-b-0">{item.name}</h1>
+              <div className="bg-gradient-to-b from-[#fa9292] to-[#f6c461] w-60 max-w-full px-5 -mt-24 shadow-2xl shadow-black/60 pt-28 border-2 border-black rounded-2xl">
+                <h1 className="text-black text-xl rounded-t-xl bg-white w-fit max-w-full px-3 mx-auto border-2 border-black border-b-0">{item.name}</h1>
                 <h1 className="text-black bg-yellow-400 border-[2px] py-2 rounded-2xl border-black">{item.price} $GUAC</h1>
                 {address.toLowerCase() === item.owner.toLowerCase() ? <button disabled={loading} onClick={() => { unList(item.i) }} className={`bg-red-500 py-2 text-2xl px-5 my-3 duration-300 rounded-2xl border-2 border-black hover:bg-red-600`}>{!loading? "Unlist":
                   <MutatingDots
@@ -238,7 +235,7 @@ export default function MinimartAggregator() {
                   wrapperClass=""
                   />
                 }</button>
-                : <button onClick={() => { approve(item.price, item.i) }} className={`bg-blue-400 duration-300 relative text-2xl py-2 px-5 my-3 text-white rounded-2xl border-2 border-black hover:bg-blue-500`}>{!loading ? "Buy":
+                : <button disabled={loading} onClick={() => { approve(item.price, item.i) }} className={`bg-blue-400 duration-300 relative text-2xl py-2 px-5 my-3 text-white rounded-2xl border-2 border-black hover:bg-blue-500`}>{!loading ? "Buy":
                 <MutatingDots
                 visible={true}
                 height="100"
