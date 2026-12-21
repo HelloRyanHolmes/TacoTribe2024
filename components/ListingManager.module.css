@@ -26,3 +26,6 @@
 .tiles button:last-child:focus-visible,.tiles button:last-child:hover{background:#ffb835}
 .panel [hidden]{display:none}
 .panel textarea{font:14px system-ui;display:block;width:100%;margin-top:8px;border:1px solid #251934;padding:8px}
+
+.received{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:6px 12px;border:2px solid #315e23;background:#e4f8be;color:#254618;border-radius:12px}
+.received button{margin:4px 0 7px}

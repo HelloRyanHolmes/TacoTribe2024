@@ -1,6 +1,10 @@
 "use client"
 
 import {useEffect,useState} from "react"
+import {ethers} from "ethers"
+import {polygonReads} from "../utils/polygonReads"
+import {same,nftABI} from "../utils/listingActions.mjs"
+import {contributorAddress} from "../utils/proposals.mjs"
 import {activeSigner} from "../utils/activeSigner"
 import {accessText,authorized,proposalId,sessionLength,requestText,validRequest} from "../utils/inbox.mjs"
 import {verifyProposal} from "../utils/proposals.mjs"
@@ -81,6 +85,34 @@ export default function useProposalInbox({market,owner,account,contributor,targe
     }
   },[scope,auth,market,target,owner,contributor,revision])
 
+  const [custody,setCustody]=useState({})
+  useEffect(()=>{
+    if(contributor || !auth || error || !rows.length){setCustody({});return}
+    let stopped=false
+    let index=0
+    async function worker(){
+      while(!stopped && index<rows.length){
+        const row=rows[index++]
+        let state="unknown"
+        try{
+          const nft=new ethers.Contract(row.item.collection,nftABI,polygonReads())
+          const holder=await nft.ownerOf(row.item.id)
+          state=same(holder,owner)?"received":same(holder,contributorAddress)?"contributor":"other"
+        }catch{}
+        if(!stopped)setCustody(old=>({...old,[row.id]:state}))
+      }
+    }
+    setCustody({})
+    for(let n=0;n<Math.min(4,rows.length);n++)worker()
+    return ()=>{stopped=true}
+  },[rows,owner,auth,contributor,error])
+
+  async function requireOpen(hash){
+    const latest=await request(scope,"list",{auth})
+    if(!latest.hashes.includes(hash))throw Error("Proposal closed or expired. Refresh the inbox.")
+    verifyProposal(hash,{market,target,owner})
+  }
+
   async function unlock(){
     const signer=await activeSigner(account)
     const expires=Date.now()+sessionLength
@@ -102,7 +134,7 @@ export default function useProposalInbox({market,owner,account,contributor,targe
     setRows(old=>old.filter(row=>row.id!==id))
     retry()
   }
-  return {unlocked:!!auth,pending,rows,error,retry,unlock,archive,ask,
+  return {unlocked:!!auth,pending,rows,error,retry,unlock,archive,ask,custody,requireOpen,
     check:id=>request(scope,"check",{auth,id}),
     submit:async hash=>{await request(scope,"submit",{hash});retry()}}
 }

@@ -132,6 +132,7 @@ export default function ListingManager({account, market, contributor, owner}) {
     const {method,args} = plan
     const contract = target.connect(signer)
     await contract.callStatic[method](...args)
+    if(proposalHash && incoming?.id)await inbox.requireOpen(proposalHash)
     if (!live.current || !same(await signer.getAddress(),account)) return
     await activeSigner(account)
     if (!live.current) return
@@ -182,6 +183,27 @@ export default function ListingManager({account, market, contributor, owner}) {
 
   const destination = market ? contractAdds.minimart : contractAdds.raffle
   const inbox=useProposalInbox({account,market,owner,contributor,target:destination})
+  const selected=inbox.rows.find(row=>row.id===incoming?.id)
+  const received=row=>!inbox.error && row.expires>Date.now() && inbox.custody[row.id]==="received"
+  const receivedCount=contributor?0:inbox.rows.filter(received).length
+
+  function receipt(row){
+    if(!row || row.expires<=Date.now())return <p>Proposal closed or expired.</p>
+    if(inbox.error)return <p>Inbox unavailable. Refresh before publishing.</p>
+    const status=inbox.custody[row.id]
+    if(received(row))return <div className={styles.received}>
+      <strong>NFT received</strong>
+      <button disabled={busy || pending} onClick={()=>run(async()=>{
+        setIncoming(row)
+        await inbox.requireOpen(row.hash)
+        await inspect("create",row.item,row.hash)
+      })}>{market?"Publish to MiniMart":"Publish raffle"}</button>
+    </div>
+    if(status==="contributor")return <p>{row.requested?"NFT requested. Waiting for transfer.":"Contributor holds this NFT."}</p>
+    if(status==="other")return <p>Neither wallet holds this NFT.</p>
+    return <p>{status==="unknown"?"Could not verify ownership. Refresh to retry.":"Checking ownership on Polygon..."}</p>
+  }
+
   useEffect(()=>{
     if(!inbox.unlocked && incoming?.id && !busy){
       setIncoming(null)
@@ -206,7 +228,7 @@ export default function ListingManager({account, market, contributor, owner}) {
   return <details className={styles.panel} onToggle={e=>{
     if (e.currentTarget.open) {setShowGallery(true); if(rows === null) reload()}
   }}>
-    <summary>{contributor?"Propose a listing / My proposals":incoming?"Review proposal":"Manage "+title}{contributor && !inbox.error && inbox.rows.some(row=>row.requested && !row.closed) && " (NFT requested)"}{!contributor && inbox.pending && " (Pending proposals)"}</summary>
+    <summary>{contributor?"Propose a listing / My proposals":incoming?"Review proposal":"Manage "+title}{contributor && !inbox.error && inbox.rows.some(row=>row.requested && !row.closed) && " (NFT requested)"}{!contributor && inbox.pending && (receivedCount?" ("+receivedCount+" received)":" (Pending proposals)")}</summary>
     <div className={styles.content}>
       <p>Polygon · {contributor?"Contributor":"Owner"} wallet {account.slice(0,6)}…{account.slice(-4)}</p>
       {contributor && !review && <section>
@@ -236,11 +258,17 @@ export default function ListingManager({account, market, contributor, owner}) {
           <p>Sign a free message to read and archive proposals for one hour.</p>
           <button disabled={busy} onClick={()=>run(inbox.unlock)}>Unlock inbox</button>
         </>}
-        {inbox.unlocked && inbox.rows.map(row=><p key={row.id}>
-          <button disabled={busy} onClick={()=>{setMessage("");setIncoming(row)}}>
-            {row.requested && "Requested / "}Review NFT #{row.item.id} / {row.item.price} GUAC{!market && " per ticket"}
-          </button>
-        </p>)}
+        {inbox.unlocked && <>
+          <p>Ownership updates every minute. Review the terms before confirming publication in your wallet.</p>
+          <button disabled={busy} onClick={inbox.retry}>Refresh proposals</button>
+          {inbox.rows.map(row=><article key={row.id}>
+            {summary(row.item)}
+            {receipt(row)}
+            <button disabled={busy} onClick={()=>{setMessage("");setIncoming(row)}}>
+              Review NFT #{row.item.id}
+            </button>
+          </article>)}
+        </>}
       </section>}
       {incoming && !review && <section>
         {incoming.invalid ? <p>Invalid or expired proposal. Ask for a new submission.</p> : <>
@@ -248,17 +276,19 @@ export default function ListingManager({account, market, contributor, owner}) {
           <p>From {contributorAddress}</p>
           {summary(incoming.item)}
           <p>Expires {new Date(incoming.expires).toLocaleString()}</p>
-          <p>Only publish after the owner wallet holds this NFT.</p>
-          {incoming.id && (inbox.rows.find(row=>row.id===incoming.id)?.requested ?
-            <p>NFT requested. Check ownership once the contributor sends it.</p> :
+          {incoming.id && <>
+            {receipt(selected)}
+            <button disabled={busy} onClick={inbox.retry}>Refresh ownership</button>
+          </>}
+          {selected && !selected.requested && !inbox.error && inbox.custody[selected.id]==="contributor" &&
             <div>
               <p>Sign a request to tell the contributor to send this NFT to your owner wallet. This does not publish the listing.</p>
               <button disabled={busy || !!inbox.error} onClick={()=>run(async()=>{
                 await inbox.ask(incoming)
                 setMessage("Request sent to My proposals.")
               })}>Request NFT from contributor</button>
-            </div>)}
-          <button disabled={busy} onClick={()=>run(()=>inspect("create",incoming.item,incoming.hash))}>Check ownership and review</button>
+            </div>}
+          {!incoming.id && <button disabled={busy} onClick={()=>run(()=>inspect("create",incoming.item,incoming.hash))}>Check ownership and review</button>}
         </>}
         <button disabled={busy} onClick={()=>{window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);setIncoming(null);setMessage("")}}>{incoming.id?"Back to inbox":"Dismiss"}</button>
         {incoming.id && <button disabled={busy} onClick={()=>run(async()=>{
