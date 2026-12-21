@@ -1,3 +1,4 @@
+import { readWinners } from "../../utils/winners.mjs"
 import OwnerTools from "../../components/OwnerTools"
 import { polygonReads } from "../../utils/polygonReads"
 import Image from "next/image"
@@ -29,8 +30,8 @@ export default function RaffleListings({ address }) {
     contract.fetchActiveRaffles({ from: address }).then(items => {
       if (!cancelled) setRaffles(items)
     }).catch(() => { if (!cancelled) setRaffles(undefined) })
-    contract.fetchEndedRaffles({ from: address }).then(items => {
-      if (!cancelled) setEndedRaffles(items.filter(item => item[0] !== ethers.constants.AddressZero))
+    readWinners(contract, address).then(items => {
+      if (!cancelled) setEndedRaffles(items)
     }).catch(() => { if (!cancelled) setEndedRaffles(undefined) })
     return () => { cancelled = true }
   }, [address])
@@ -62,7 +63,7 @@ export default function RaffleListings({ address }) {
           <div className="flex flex-wrap gap-4 items-center justify-center relative mx-auto mt-5 md:mt-10">
             {endedRaffles === null && <p>Loading winners...</p>}
             {endedRaffles === undefined && <p>Could not load winners. Please refresh.</p>}
-            {endedRaffles?.slice().reverse().slice(endedRaffles.length-4, endedRaffles.length-1).map((item, i)=>(
+            {endedRaffles?.map((item, i)=>(
               <PastWinners key={item[0] + ":" + item[1] + ":" + i} data={item}/>
             ))}
             {endedRaffles?.length == 0 && <h2>NOTHING TO LOOK AT</h2>}

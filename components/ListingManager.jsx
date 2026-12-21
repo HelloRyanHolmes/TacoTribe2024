@@ -6,8 +6,11 @@ import { polygonReads } from "../utils/polygonReads"
 import { contractAdds } from "../utils/contractAdds"
 import raffleABI from "../utils/newAbis/raffleabi"
 import marketABI from "../utils/newAbis/minimartabi"
-import { inventory, nftABI, openSea, parseListing, planAction, same } from "../utils/listingActions.mjs"
+import { inventory, nftABI, openSea, openSeaFields, parseListing, planAction, same } from "../utils/listingActions.mjs"
 import Art from "./UI/CollectionArt"
+import { nftKey } from "../utils/gallery.mjs"
+import { createProposal, verifyProposal, contributorAddress } from "../utils/proposals.mjs"
+import WalletGallery from "./WalletGallery"
 import styles from "./ListingManager.module.css"
 
 const labels = {
@@ -21,16 +24,23 @@ function contracts(market, provider) {
   return market ? {app:shop, other:raffle} : {app:raffle, other:shop}
 }
 
-export default function ListingManager({account, market}) {
+export default function ListingManager({account, market, contributor, owner}) {
   const title = market ? "MiniMart" : "Taco Raffle"
   const currency = "GUAC"
+  const [incoming,setIncoming] = useState(null)
+  const [link,setLink] = useState("")
   const [rows,setRows] = useState(null)
   const [review,setReview] = useState(null)
   const [message,setMessage] = useState("")
   const [hash,setHash] = useState("")
   const [busy,setBusy] = useState(false)
   const [pending,setPending] = useState(false)
+  const [showGallery,setShowGallery] = useState(false)
+  const [picked,setPicked] = useState(null)
+  const [manual,setManual] = useState(false)
   const [url,setUrl] = useState("")
+  const linked = url.trim() ? openSeaFields(url) : null
+  const invalidLink = !!url.trim() && !linked
   const lock = useRef(false)
   const live = useRef(true)
   useEffect(() => {
@@ -57,29 +67,59 @@ export default function ListingManager({account, market}) {
     setRows(await inventory(contracts(market,polygonReads()).app,market,account))
   })
 
+  async function checkDraft(item,provider) {
+    const {app,other}=contracts(market,provider)
+    const nft=new ethers.Contract(item.collection,nftABI,provider)
+    if (!same(account,contributorAddress) || !same(await app.owner(),owner)) throw Error("Wallet or contract owner changed.")
+    if (!same(await nft.ownerOf(item.id),account)) throw Error("This wallet does not own the selected NFT.")
+    const listed=await Promise.all([inventory(app,market,account),inventory(other,!market,account)])
+    if(listed.flat().some(row=>nftKey(row)===nftKey(item)))throw Error("This NFT is already listed.")
+  }
+
   async function prepare(action,item,provider) {
+    if(contributor)throw Error("Only the contract owner can publish.")
     const {app,other} = contracts(market,provider)
     const nft = new ethers.Contract(item.collection,nftABI,provider)
     const plan = await planAction({app,other,nft,market,account,action,item})
     return {plan, target:plan.method === "approve" ? nft : app}
   }
 
-  async function inspect(action,item) {
+  async function inspect(action,item,proposalHash) {
+    if(contributor){
+      if(action!=="create")throw Error("Only new proposals are available.")
+      await checkDraft(item,polygonReads())
+      setLink("")
+      setReview({item,action,plan:{method:"proposal"}})
+      return
+    }
     setHash("")
     setReview(null)
     const {plan} = await prepare(action,item,polygonReads())
-    setReview({item,action,plan})
+    setReview({item,action,plan,proposalHash})
   }
 
   function submit(event) {
     event.preventDefault()
     const form = Object.fromEntries(new FormData(event.currentTarget))
+    if(!manual && !picked && !url.trim()) {setMessage("Choose a wallet NFT first.");return}
+    if(picked)form.url=openSea(picked.collection,picked.id)
     run(() => inspect("create",parseListing(form,market)))
   }
 
   async function confirm() {
-    const {item,action,plan:expected} = review
+    const {item,action,plan:expected,proposalHash} = review
+    if(proposalHash){
+      const original=verifyProposal(proposalHash,{market,target:destination,owner})
+      if(JSON.stringify(original.item)!==JSON.stringify(item))throw Error("The proposal changed.")
+    }
     const signer = await activeSigner(account)
+    if(contributor){
+      await checkDraft(item,signer.provider)
+      if(!live.current)return
+      const fragment=await createProposal(signer,{item,market,target:destination,owner})
+      setLink("https://dapps.tacotribe.shop/"+(market?"minimart":"raffle")+fragment)
+      return
+    }
     const {plan,target} = await prepare(action,item,signer.provider)
     if (JSON.stringify(plan) !== JSON.stringify(expected)) {
       setReview(null)
@@ -108,7 +148,7 @@ export default function ListingManager({account, market}) {
     if (method === "approve") {
       const next = await prepare(action,item,signer.provider)
       if (next.plan.method === "approve") throw Error("Approval not yet visible. Review the NFT again.")
-      setReview({item,action,plan:next.plan})
+      setReview({item,action,plan:next.plan,proposalHash})
       setMessage("Approval confirmed. Review the separate listing transaction.")
     } else {
       setMessage("Confirmed. Refreshing listings…")
@@ -129,41 +169,94 @@ export default function ListingManager({account, market}) {
   }
 
   const destination = market ? contractAdds.minimart : contractAdds.raffle
+  useEffect(()=>{
+    if(contributor)return
+    function readLink(){
+      const hash=window.location.hash
+      if(!hash.startsWith("#proposal=")){setIncoming(null);return}
+      try{
+        const proposal=verifyProposal(hash,{market,target:destination,owner})
+        setIncoming({...proposal,hash})
+      }catch{setIncoming({invalid:true})}
+    }
+    readLink()
+    window.addEventListener("hashchange",readLink)
+    return ()=>window.removeEventListener("hashchange",readLink)
+  },[market,destination,owner,contributor])
+
   return <details className={styles.panel} onToggle={e=>{
-    if (e.currentTarget.open && rows === null) reload()
+    if (e.currentTarget.open) {setShowGallery(true); if(rows === null) reload()}
   }}>
-    <summary>Manage {title}</summary>
+    <summary>{contributor?"Propose a listing":incoming?"Review proposal":"Manage "+title}</summary>
     <div className={styles.content}>
-      <p>Polygon · Owner wallet {account.slice(0,6)}…{account.slice(-4)}</p>
-      <form onSubmit={submit} hidden={!!review}>
+      <p>Polygon · {contributor?"Contributor":"Owner"} wallet {account.slice(0,6)}…{account.slice(-4)}</p>
+      {incoming && !review && <section>
+        {incoming.invalid ? <p>Invalid or expired proposal. Ask for a fresh link.</p> : <>
+          <h3>Signed {title} proposal</h3>
+          <p>From {contributorAddress}</p>
+          {summary(incoming.item)}
+          <p>Expires {new Date(incoming.expires).toLocaleString()}</p>
+          <p>Check the NFT and terms before accepting. Arrange the handoff separately. Only publish after the owner wallet holds this NFT.</p>
+          <button disabled={busy} onClick={()=>run(()=>inspect("create",incoming.item,incoming.hash))}>Check ownership and review</button>
+        </>}
+        <button disabled={busy} onClick={()=>{window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);setIncoming(null);setMessage("")}}>Dismiss</button>
+      </section>}
+      <form onSubmit={submit} hidden={!!review || !!incoming}>
         <fieldset disabled={busy || pending}>
           <legend>{market ? "New listing" : "New raffle"}</legend>
-          <label>OpenSea Polygon link<input name="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="Paste a link or enter the NFT below" /></label>
+          {picked ? <>
+            <div className={styles.summary}>
+              <Art key={nftKey(picked)} address={picked.collection} id={picked.id} tokenId={picked.id} alt={picked.name} name={picked.name} className={styles.art}/>
+              <div>{picked.name} #{picked.id}<p>{picked.collection}</p></div>
+            </div>
+            <button type="button" onClick={()=>setPicked(null)}>Change NFT</button>
+          </> : <>
+            <label>OpenSea Polygon link
+              <input name="url" value={url} onChange={e=>{setUrl(e.target.value);setMessage("");setManual(false)}}
+                placeholder="Paste an OpenSea Polygon item link" aria-invalid={invalidLink} />
+            </label>
+            {invalidLink && <p role="alert">Use a Polygon item link with a contract address and token ID.</p>}
+            {(manual || linked) && <div key={manual?"manual":"linked"} className={styles.grid}>
+              <label>NFT contract<input name="collection" required readOnly={!!linked} value={linked?.collection} placeholder="0x…" /></label>
+              <label>Token ID<input name="id" inputMode="numeric" required readOnly={!!linked} value={linked?.id} placeholder="0" /></label>
+            </div>}
+            <button type="button" onClick={()=>{setManual(!manual && !url.trim());setUrl("");setMessage("")}}>
+              {manual || url.trim()?"Choose from wallet":"Enter contract manually"}
+            </button>
+            {!manual && !url.trim() && !incoming && showGallery && <WalletGallery contributor={contributor} account={account} market={market} listed={rows||[]}
+              onPick={item=>{setPicked(item);setMessage("")}}/>}
+          </>}
           <div className={styles.grid}>
-            <label>NFT contract<input name="collection" required disabled={!!url.trim()} placeholder="0x…" /></label>
-            <label>Token ID<input name="id" inputMode="numeric" required disabled={!!url.trim()} placeholder="0" /></label>
             {!market && <>
               <label>Total tickets<input name="total" inputMode="numeric" required /></label>
               <label>Limit per wallet<input name="limit" inputMode="numeric" required /></label>
             </>}
             <label>{market ? "Price" : "Price per ticket"} ({currency})<input name="price" required inputMode="decimal" /></label>
           </div>
-          <button>Review {market ? "listing" : "raffle"}</button>
+          <button disabled={invalidLink}>Review {contributor ? "proposal" : market ? "listing" : "raffle"}</button>
         </fieldset>
       </form>
       {review && <section>
-        <h3>{labels[review.plan.method]}</h3>
+        <h3>{contributor?"Review proposal":labels[review.plan.method]}</h3>
         {summary(review.item)}
         <p>{title} contract</p><p>{destination}</p>
         {review.plan.method === "approve" && <p>Allow this contract to transfer only the NFT above. Listing requires a second confirmation. Approval remains if you stop here.</p>}
         {review.action === "winner" && <p>This will finalize the raffle and award the NFT. This cannot be undone.</p>}
         {review.action === "delete" && <p>This permanently removes the empty raffle.</p>}
-        <button disabled={busy || pending} onClick={()=>run(confirm)}>{labels[review.plan.method]} in wallet</button>
-        <button disabled={busy || pending} onClick={()=>{setReview(null);setMessage("")}}>Cancel</button>
+        {contributor && <>
+          <p>Sign the terms for owner review. No NFT moves and no listing is published. The owner must hold the NFT before publishing.</p>
+          <p>Owner wallet: {owner}</p>
+          {link && <>
+            <label>Send this link privately to the owner. It expires in seven days.<textarea readOnly rows={3} value={link} onFocus={e=>e.target.select()}/></label>
+            <button onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);setMessage("Proposal link copied.")})}>Copy proposal link</button>
+          </>}
+        </>}
+        {(!contributor || !link) && <button disabled={busy || pending} onClick={()=>run(confirm)}>{contributor?"Sign proposal in wallet":labels[review.plan.method]+" in wallet"}</button>}
+        <button disabled={busy || pending} onClick={()=>{setReview(null);setMessage("");setLink("")}}>{contributor&&link?"Done":"Cancel"}</button>
       </section>}
       <div role="status">{message || (busy && "Checking Polygon…")}</div>
       {hash && <a target="_blank" rel="noopener noreferrer" href={"https://polygonscan.com/tx/"+hash}>View transaction ↗</a>}
-      {!review && <section>
+      {!review && !contributor && !incoming && <section>
         <h3>{market ? "Current listings" : "Active raffles"}</h3>
         <button disabled={busy || pending} onClick={reload}>Refresh</button>
         {rows?.length === 0 && <p>No active listings.</p>}

@@ -1,4 +1,5 @@
 "use client"
+import { contributorAddress } from "../utils/proposals.mjs"
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
 import { useAccount, useNetwork } from "wagmi"
@@ -25,7 +26,8 @@ export default function OwnerTools({market = false}) {
   }, [address, target, retry])
   if (!address) return null
   if (owner === "failed") return <button type="button" onClick={() => setRetry(n=>n+1)}>Retry wallet permissions</button>
-  if (owner !== address.toLowerCase()) return null
+  const contributor = address.toLowerCase() === contributorAddress && owner !== contributorAddress
+  if (!owner || (owner !== address.toLowerCase() && !contributor)) return null
   if (chain?.id !== 137) return <p>Switch to Polygon to manage listings.</p>
-  return <Manager key={target+address} account={address} market={market} />
+  return <Manager key={target+address} account={address} market={market} contributor={contributor} owner={owner} />
 }
