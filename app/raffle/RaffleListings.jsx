@@ -1,3 +1,4 @@
+import OwnerTools from "../../components/OwnerTools"
 import { polygonReads } from "../../utils/polygonReads"
 import Image from "next/image"
 import { useEffect, useState } from "react"
@@ -39,6 +40,7 @@ export default function RaffleListings({ address }) {
         <div className="relative w-[50%] max-md:w-[90%] pt-20 md:pt-16 md:mt-10 ">
           <Image width={2801} height={520} src={banner} alt="Taco Raffle" className="w-full h-auto" />
         </div>
+        <OwnerTools key={address} />
         <div className="text-black text-center">
           <h1 className="text-4xl max-sm:px-10 max-sm:text-3xl">Purchase Tickets Using<span className=" inline-block ml-2 "><Image alt="" className="w-10" width={100} height={100} src={guacLogo}></Image></span> $Guac!</h1>
 

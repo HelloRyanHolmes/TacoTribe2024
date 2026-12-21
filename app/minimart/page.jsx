@@ -1,5 +1,6 @@
 'use client'
 
+import OwnerTools from "../../components/OwnerTools"
 import dynamic from "next/dynamic";
 import PageBackground from "../../components/PageBackground";
 import Image from "next/image";
@@ -41,6 +42,7 @@ export default function Minimart() {
         <div className="relative w-[50%] max-md:w-[90%] mx-auto">
           <Image width={3000} height={460} src={banner} alt="MiniMart" className="w-full h-auto mb-5" />
         </div>
+        {isConnected && isClient && <OwnerTools key={address} market />}
         {isConnected && isClient && <MinimartAggregator key={address} />}
       </div>
     </>
