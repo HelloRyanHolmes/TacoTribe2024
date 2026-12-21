@@ -9,12 +9,20 @@ const nextConfig = {
   },
   async rewrites() {
     const artwork = require('./utils/tokenArtwork')
-    return Object.entries(artwork).flatMap(([type, sources]) =>
+    const afterFiles = Object.entries(artwork).flatMap(([type, sources]) =>
       sources.map((base, index) => ({
         source: `/token-art/${type}/${index}/:id([0-9]{1,8}).png`,
         destination: `${base}/:id.png`,
       }))
     )
+    return {
+      beforeFiles: [
+        { source: '/', has: [{ type: 'host', value: 'build[.]tacotribe[.]shop' }], destination: '/build-a-taco.html' },
+        { source: '/build-a-taco', destination: '/build-a-taco.html' },
+      ],
+      afterFiles,
+      fallback: [],
+    }
   },
   images: {
     unoptimized: true,

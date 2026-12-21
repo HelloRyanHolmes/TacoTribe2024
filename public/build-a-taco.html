@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Taco | Taco Tribe</title>
+<link rel="stylesheet" href="/taco-builder/style.css">
+<header><a href="https://nft.tacotribe.shop/">🌮 Taco Tribe</a><nav><a href="https://dapps.tacotribe.shop/">Dapps ↗</a><button id="theme" aria-label="Toggle dark mode">◐</button></nav></header>
+<main>
+<h1>Build a Taco</h1>
+<div class="studio">
+<section class="preview">
+<canvas width="1024" height="1024" aria-label="Your character"></canvas>
+<div class="row"><button id="roll">⚄ Randomize</button><button id="reset">Reset</button></div>
+<div class="row"><select aria-label="Resolution" id="size"><option value="500">Original · 500</option><option value="1000" selected>HD · 1000</option><option value="1500">Ultra HD · 1500</option></select><button id="save" disabled>Save PNG ↓</button></div>
+<div id="status" role="status"></div>
+</section>
+<section class="picker">
+<label>Collection<select id="collection"></select></label>
+<div id="categories" aria-label="Layers"></div>
+<div class="row"><strong id="layer"></strong><span id="current"></span></div>
+<div id="options"></div>
+</section>
+</div>
+</main>
+<dialog id="export" aria-label="Save your character">
+<img id="result" alt="Your finished PNG">
+<p>On iPhone, press and hold the image to save it.</p>
+<form method="dialog" class="row"><a id="download">Download PNG ↓</a><button>Close</button></form>
+</dialog>
+<script type="module" src="/taco-builder/ui.mjs"></script>
+</html>
