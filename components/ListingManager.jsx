@@ -223,7 +223,7 @@ export default function ListingManager({account, market, contributor, owner}) {
             inbox.rows.map(row=><article key={row.id}>
               {summary(row.item)}
               <p>Expires {new Date(row.expires).toLocaleString()}</p>
-              <ProposalStatus row={row} owner={owner} check={inbox.check} />
+              <ProposalStatus account={account} run={run} busy={busy} row={row} owner={owner} check={inbox.check} />
             </article>)}
         </>}
       </section>}
