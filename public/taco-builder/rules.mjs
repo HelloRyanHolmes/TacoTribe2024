@@ -87,7 +87,30 @@ export function change(c,prev,key,value){
   }
   return s
 }
+// Finalize every random branch, including costumes and large props.
+// All 17 Taco Tribe shells are blank. The two juggling layers, Joker
+// and Princess already draw a mouth in the artwork.
 export function roll(c){
+  const s=randomLayers(c)
+  if(c===0 && ![133,398].includes(s.Items) && ![120,185].includes(s.Tops)){
+    const limited=s.Face || [144,149,195].includes(s.Tops)
+    s.Mouth=limited ? 4 : pick(sets[0].layers.Mouth.ids)
+  }
+  return s
+}
+
+export function paintOrder(c,state){
+  const keys=Object.keys(sets[c].layers).filter(k=>state[k])
+  if(c===0 && state.Mouth){
+    // Draw on the shell, under visors, hands and any foreground props.
+    keys.splice(keys.indexOf('Mouth'),1)
+    keys.splice(keys.indexOf('Body')+1,0,'Mouth')
+  }
+  if(c===1)keys.sort((a,b)=>Number(a==='Items')-Number(b==='Items'))
+  return keys
+}
+
+function randomLayers(c){
   const layers=sets[c].layers
   let s={Body:pick(layers.Body.ids)}
   const add=(k,p=1,ids=layers[k].ids)=>{if(chance(p))s[k]=pick(ids)}
@@ -113,9 +136,8 @@ export function roll(c){
     add('Feet',.55)
     add('Pants',.35)
     add('Head',.7,layers.Head.ids.filter(n=>n!==99))
-    if(chance(.24))add('Face',1,[1,2,3,4,5,6,9,10,11,12,13,21,22,23,24,25,26])
-    else add('Mouth',.68)
-    add('Eyes',.38)
+    if(chance(.24))add('Face',1,[1,2,3,4,5,6,9,10,11,12,13])
+    add('Eyes',.38,layers.Eyes.ids.filter(n=>n<19||n>24))
     if(s.Hands)s.Body=s.Body===5?8:4
   }else if(c===1){
     if(s.Body%2){add('Eyewear',1,plainEyes);add('Mouth',1,layers.Mouth.ids.filter(n=>n>=4))}

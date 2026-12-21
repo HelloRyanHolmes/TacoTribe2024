@@ -1,8 +1,8 @@
 import {sets} from './data.mjs'
-import {change,initial,roll} from './rules.mjs'
+import {change,initial,roll,paintOrder} from './rules.mjs'
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas')
-let c=0,layer='Body',state={Body:3,Items:20,Backgrounds:1},revision=0
+let c=0,layer='Body',state={Body:3,Mouth:6,Items:20,Backgrounds:1},revision=0
 const url=(k,n)=>'/taco-builder/v1/'+c+'-'+k+'-'+n+'.webp'
 const label=(k,n)=>sets[c].layers[k].labels[n] || k+' #'+n
 const fields=()=>Object.keys(sets[c].layers)
@@ -17,8 +17,7 @@ async function paint(){
   const token=++revision
   $('save').disabled=true
   $('status').textContent='Loading…'
-  const layers=fields().filter(k=>state[k])
-  if(c===1)layers.sort((a,b)=>Number(a==='Items')-Number(b==='Items'))
+  const layers=paintOrder(c,state)
   try{
     const images=await Promise.all(layers.map(async k=>{
       const image=new Image()

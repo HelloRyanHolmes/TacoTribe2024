@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {roll,change,initial} from '../public/taco-builder/rules.mjs'
+import {roll,change,initial,paintOrder} from '../public/taco-builder/rules.mjs'
 import {sets,itemBodies,costumes} from '../public/taco-builder/data.mjs'
 const expected={1:4,2:1,9:4,12:2,20:3,50:2,60:4,160:6,168:7,259:7,388:6,397:8}
 const totals={}
@@ -30,6 +30,10 @@ for(const [c,{layers,name}] of sets.entries()){
     assert(s.Body)
     for(const [k,n] of Object.entries(s))if(n)assert(layers[k].ids.includes(n))
     if(c===0){
+      const bakedIn=[133,398].includes(s.Items)||[120,185].includes(s.Tops)
+      assert.equal(Boolean(s.Mouth),!bakedIn,JSON.stringify(s))
+      const order=paintOrder(c,s)
+      if(!bakedIn)assert.equal(order[order.indexOf('Body')+1],'Mouth')
       if(s.Items){
         assert(!s.Hands&&!s.Wrist&&!s.Tops)
         const b=itemBodies[s.Items]||1
@@ -39,7 +43,8 @@ for(const [c,{layers,name}] of sets.entries()){
       if(s.Hands)assert([4,8].includes(s.Body)&&!s.Wrist)
       if(costumes.includes(s.Tops))assert(!s.Head&&!s.Feet&&!s.Pants&&!s.Items)
     }
-    if(c===1){assert(!s.Items||!s.Outfit);if(s.Body%2)assert(s.Mouth&&s.Eyewear)}
+    if(c===1){assert(!s.Items||!s.Outfit);if(s.Body%2)assert(s.Mouth&&s.Eyewear);else assert(!s.Mouth)}
+    if(c>=4)assert(s.Mouth)
     if(c===2)assert(!s.Hand||!s.Items)
     if(c===3){
       const sc=[4,5,6,8].includes(s.Body)
