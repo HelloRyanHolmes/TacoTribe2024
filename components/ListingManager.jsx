@@ -6,7 +6,7 @@ import { polygonReads } from "../utils/polygonReads"
 import { contractAdds } from "../utils/contractAdds"
 import raffleABI from "../utils/newAbis/raffleabi"
 import marketABI from "../utils/newAbis/minimartabi"
-import { maxRaffles, inventory, nftABI, openSea, openSeaFields, parseListing, planAction, same } from "../utils/listingActions.mjs"
+import { maxRaffles, inventory, nftABI, openSea, openSeaFields, parseListing, ownerTerms, planAction, same } from "../utils/listingActions.mjs"
 import Art from "./UI/CollectionArt"
 import { nftKey } from "../utils/gallery.mjs"
 import { createProposal, verifyProposal, contributorAddress } from "../utils/proposals.mjs"
@@ -32,6 +32,7 @@ export default function ListingManager({account, market, contributor, owner}) {
   const [incoming,setIncoming] = useState(null)
   const [sent,setSent] = useState(false)
   const [rows,setRows] = useState(null)
+  const [draft,setDraft] = useState(null)
   const [review,setReview] = useState(null)
   const [message,setMessage] = useState("")
   const [hash,setHash] = useState("")
@@ -112,7 +113,10 @@ export default function ListingManager({account, market, contributor, owner}) {
     const {item,action,plan:expected,proposalHash} = review
     if(proposalHash){
       const original=verifyProposal(proposalHash,{market,target:destination,owner})
-      if(JSON.stringify(original.item)!==JSON.stringify(item))throw Error("The proposal changed.")
+      if(!incoming || incoming.hash!==proposalHash || JSON.stringify(original.item)!==JSON.stringify(incoming.item))
+        throw Error("The proposal changed. Reopen it before publishing.")
+      const allowed=incoming.id ? ownerTerms(original.item,item,market) : original.item
+      if(JSON.stringify(allowed)!==JSON.stringify(item))throw Error("Invalid proposal terms.")
     }
     const signer = await activeSigner(account)
     if(contributor){
@@ -187,12 +191,34 @@ export default function ListingManager({account, market, contributor, owner}) {
   const received=row=>!inbox.error && row.expires>Date.now() && inbox.custody[row.id]==="received"
   const receivedCount=contributor?0:inbox.rows.filter(received).length
 
+  const editLabel=market?"Edit price":"Edit raffle settings"
+  const editing=draft && incoming?.hash===draft.hash
+  function editTerms(row,item){
+    setMessage("")
+    setReview(null)
+    setIncoming(row)
+    setDraft({hash:row.hash,item})
+  }
+
+  function reviewTerms(event){
+    event.preventDefault()
+    const fields=Object.fromEntries(new FormData(event.currentTarget))
+    run(async()=>{
+      const original=verifyProposal(incoming.hash,{market,target:destination,owner})
+      const item=ownerTerms(original.item,fields,market)
+      await inbox.requireOpen(incoming.hash)
+      await inspect("create",item,incoming.hash)
+      setDraft(null)
+    })
+  }
+
   function receipt(row){
     if(!row || row.expires<=Date.now())return <p>Proposal closed or expired.</p>
     if(inbox.error)return <p>Inbox unavailable. Refresh before publishing.</p>
     const status=inbox.custody[row.id]
     if(received(row))return <div className={styles.received}>
       <strong>NFT received</strong>
+      <button disabled={busy || pending} onClick={()=>editTerms(row,row.item)}>{editLabel}</button>
       <button disabled={busy || pending} onClick={()=>run(async()=>{
         setIncoming(row)
         await inbox.requireOpen(row.hash)
@@ -204,6 +230,9 @@ export default function ListingManager({account, market, contributor, owner}) {
     return <p>{status==="unknown"?"Could not verify ownership. Refresh to retry.":"Checking ownership on Polygon..."}</p>
   }
 
+  useEffect(()=>{
+    if(!incoming || incoming.hash!==draft?.hash)setDraft(null)
+  },[incoming,draft?.hash])
   useEffect(()=>{
     if(!inbox.unlocked && incoming?.id && !busy){
       setIncoming(null)
@@ -243,6 +272,7 @@ export default function ListingManager({account, market, contributor, owner}) {
             inbox.pending===null ? <p>Checking proposals...</p> :
             !inbox.rows.length ? <p>No recent proposals.</p> :
             inbox.rows.map(row=><article key={row.id}>
+              <strong>Originally proposed terms</strong>
               {summary(row.item)}
               <p>Expires {new Date(row.expires).toLocaleString()}</p>
               <ProposalStatus account={account} run={run} busy={busy} row={row} owner={owner} check={inbox.check} />
@@ -276,11 +306,26 @@ export default function ListingManager({account, market, contributor, owner}) {
           <p>From {contributorAddress}</p>
           {summary(incoming.item)}
           <p>Expires {new Date(incoming.expires).toLocaleString()}</p>
-          {incoming.id && <>
+          {editing && <form key={draft.hash} onSubmit={reviewTerms}>
+            <fieldset disabled={busy || pending}>
+              <legend>{editLabel}</legend>
+              <p>These changes apply to publication only. The signed proposal above stays unchanged.</p>
+              <label>{market?"Listing price":"Ticket price"} (GUAC)
+                <input name="price" inputMode="decimal" defaultValue={draft.item.price} required />
+              </label>
+              {!market && <div className={styles.grid}>
+                <label>Total tickets<input name="total" inputMode="numeric" defaultValue={draft.item.total} required /></label>
+                <label>Limit per wallet<input name="limit" inputMode="numeric" defaultValue={draft.item.limit} required /></label>
+              </div>}
+              <button type="submit">Review changes</button>
+              <button type="button" onClick={()=>{setDraft(null);setMessage("")}}>Discard changes</button>
+            </fieldset>
+          </form>}
+          {incoming.id && !editing && <>
             {receipt(selected)}
             <button disabled={busy} onClick={inbox.retry}>Refresh ownership</button>
           </>}
-          {selected && !selected.requested && !inbox.error && inbox.custody[selected.id]==="contributor" &&
+          {!editing && selected && !selected.requested && !inbox.error && inbox.custody[selected.id]==="contributor" &&
             <div>
               <p>Sign a request to tell the contributor to send this NFT to your owner wallet. This does not publish the listing.</p>
               <button disabled={busy || !!inbox.error} onClick={()=>run(async()=>{
@@ -335,13 +380,19 @@ export default function ListingManager({account, market, contributor, owner}) {
       </form>
       {review && <section>
         <h3>{contributor?"Review proposal":labels[review.plan.method]}</h3>
+        {review.proposalHash && incoming?.id && <>
+          <p>Contributor proposed {incoming.item.price} GUAC{!market && " per ticket, "+incoming.item.total+" tickets, "+incoming.item.limit+" per wallet"}.</p>
+          <strong>Terms to publish</strong>
+        </>}
         {summary(review.item)}
+        {review.proposalHash && incoming?.id &&
+          <button disabled={busy || pending} onClick={()=>editTerms(incoming,review.item)}>{editLabel}</button>}
         <p>{title} contract</p><p>{destination}</p>
         {review.plan.method === "approve" && <p>Allow this contract to transfer only the NFT above. Listing requires a second confirmation. Approval remains if you stop here.</p>}
         {review.action === "winner" && <p>This will finalize the raffle and award the NFT. This cannot be undone.</p>}
         {review.action === "delete" && <p>This permanently removes the empty raffle.</p>}
         {contributor && <>
-          <p>Sign the terms for owner review. No NFT moves and no listing is published. The owner must hold the NFT before publishing.</p>
+          <p>Sign the proposed terms for owner review. The owner can change the terms before publication. Signing does not transfer or list the NFT. The owner must hold the NFT before publishing.</p>
           <p>Wait for a verified request in My proposals before sending.</p>
           {sent && <p role="status">Sent to the owner inbox. Select Done, then view My proposals. Do not send until the owner requests this NFT.</p>}
         </>}

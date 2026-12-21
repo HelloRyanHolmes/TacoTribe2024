@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import {ethers} from "ethers"
-import {openSeaFields,parseListing, planAction, inventory, openSea} from "../utils/listingActions.mjs"
+import {openSeaFields,parseListing,ownerTerms, planAction, inventory, openSea} from "../utils/listingActions.mjs"
 import fs from "node:fs"
 
 const account="0x"+"11".repeat(20), collection="0x"+"22".repeat(20), address="0x"+"33".repeat(20)
@@ -29,6 +29,19 @@ const listing=await plan({market:true})
 assert.deepEqual(listing,{method:"setMinimartItem",args:[collection,id,cost.toString()]})
 const drawing=await plan()
 assert.deepEqual(drawing,{method:"setRaffleItem",args:["4",collection,"5",openSea(collection,id),id,"100",cost.toString()]})
+const edits={price:"1.000000000000000001",total:"55",limit:"2",collection:account,id:"7",url:openSea(account,"7")}
+const revisedCost=ethers.utils.parseEther(edits.price).toString()
+for(const market of [true,false]){
+  const revised=ownerTerms(item,edits,market)
+  assert.equal(revised.collection,collection)
+  assert.equal(revised.id,id)
+  assert.equal(item.price,price)
+  assert.deepEqual((await plan({item:revised,market})).args,market?
+    [collection,id,revisedCost]:["4",collection,"2",openSea(collection,id),id,"55",revisedCost])
+  assert.throws(()=>ownerTerms(item,{...edits,price:"0"},market))
+}
+assert.throws(()=>ownerTerms(item,{...edits,limit:"56"},false))
+assert.throws(()=>ownerTerms(item,{...edits,total:"3.5"},false))
 app.fetchData=async()=>rows
 app.fetchActiveRaffles=async()=>raffle
 const [lot]=await inventory(app,true,account)

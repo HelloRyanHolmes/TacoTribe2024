@@ -50,6 +50,12 @@ export function parseListing(form, market) {
   return item
 }
 
+// Only economic terms come from the owner form. NFT identity always comes from the signed proposal.
+export function ownerTerms(original, fields, market){
+  const {price,total,limit}=fields
+  return parseListing({collection:original.collection,id:original.id,price,total,limit},market)
+}
+
 export async function inventory(contract, market, address) {
   const rows = await (market ? contract.fetchData({from:address}) : contract.fetchActiveRaffles({from:address}))
   // A sale can leave an empty slot. Never derive the contract index from filtered results.
