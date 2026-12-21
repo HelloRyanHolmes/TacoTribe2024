@@ -1,156 +1,87 @@
-import { activeSigner } from "../../../utils/activeSigner"
-import QuantityDialog from "../QuantityDialog"
-import CollectionArt from "../CollectionArt";
-import { contractAdds } from "../../../utils/contractAdds"
-import raffleabi from "../../../utils/newAbis/raffleabi"
+import Art from "../CollectionArt"
 import useCollectionName from "../useCollectionName"
+import styles from "../../../components/RaffleBoard.module.css"
+import {openSea} from "../../../utils/listingActions.mjs"
+import {activeSigner} from "../../../utils/activeSigner"
+import {contractAdds} from "../../../utils/contractAdds"
+import raffleabi from "../../../utils/newAbis/raffleabi"
 import erc20abi from "../../../utils/newAbis/erc20abi"
-import { useState } from "react"
-import Image from "next/image"
+import {useState} from "react"
 import {useAccount} from "wagmi"
 import {ethers} from "ethers"
-import { MutatingDots } from "react-loader-spinner"
+import QuantityDialog from "../QuantityDialog"
+import {validatePurchase} from "../../../utils/raffleTickets.mjs"
 
-export default function RaffleFetcher({data, number}){
+export default function RaffleFetcher({data,number}) {
+  const {address}=useAccount()
+  const [amount,setAmount]=useState(1)
+  const [loading,setLoading]=useState(false)
+  const [notice,setNotice]=useState("")
+  const [ticketModal,setTicketModal]=useState(false)
+  const [collection,token,participants,sold,total,held,limit,price]=data
+  const id=String(token)
+  const label=useCollectionName(collection)||"Prize"
+  const name=label+" #"+id
+  const cost=ethers.BigNumber.from(price).mul(amount)
+  const remaining=ethers.BigNumber.from(total).sub(sold)
+  const room=ethers.BigNumber.from(limit).sub(held)
+  const maximum=remaining.lt(room)?remaining:room
+  const money=value=>ethers.utils.formatEther(value).replace(/\.0$/,"")+" $GUAC"
 
-    const contractAdd = data[0]
-    const name = useCollectionName(contractAdd)
-    const tokenId = String(data[1])
-    const entrants = Number(data[2])
-    const ticketsSold = Number(data[3])
-    const limit = Number(data[4])
-    const holding = Number(data[5])
-    const limitPerWallet = Number(data[6])
-    const price = ethers.utils.formatEther(data[7])
-    const link = data[8]
-    const [amount, setAmount] = useState(1)
-    const [loading, setLoading] = useState(false)
+  async function buy(){
+    if(loading)return
+    setLoading(true)
+    setNotice("")
+    try {
+      const signer=await activeSigner(address)
+      const currency=new ethers.Contract(contractAdds.guacToken,erc20abi,signer)
+      const raffle=new ethers.Contract(contractAdds.raffle,raffleabi,signer)
+      const check=async()=>validatePurchase(data,(await raffle.fetchActiveRaffles())[number],amount)
+      await check()
+      if((await currency.allowance(address,contractAdds.raffle)).lt(cost)){
+        await activeSigner(address)
+        const approval=await currency.approve(contractAdds.raffle,cost)
+        await approval.wait()
+      }
+      await check()
+      const ready=raffle.connect(await activeSigner(address))
+      await ready.callStatic.enterGuacRaffle(number,amount)
+      const tx=await ready.enterGuacRaffle(number,amount)
+      await tx.wait()
+      window.location.reload()
+    } catch(error){
+      setNotice(error.code==="RAFFLE_CHANGED"?error.message:"Check your wallet, balance and Polygon connection, then refresh.")
+    } finally {setLoading(false)}
+  }
 
-    const arrowright = "/art/projectImages/arrowright.png"
-
-    const[ticketModal, setTicketModal] = useState(false);
-    
-    const{ address } = useAccount();
-
-    async function setRaffle() {
-        const signer = await activeSigner(address)
-        return new ethers.Contract(contractAdds.raffle, raffleabi, signer)
-    }
-
-    async function setERC20() {
-        const signer = await activeSigner(address)
-        return new ethers.Contract(contractAdds.guacToken, erc20abi, signer)
-    }
-
-    const [notice, setNotice] = useState("")
-
-    async function changeAmount(val){
-        if(amount>=1)
-        setAmount(amount+val);
-        if(amount == 0 && val == 1)
-        setAmount(1);
-    }
-
-    async function approve(){
-        try{
-            setNotice("")
-            setLoading(true);
-            
-            const erc20contract = await setERC20();
-
-            const allowance = await erc20contract.allowance(address, contractAdds.raffle);
-            console.log(Number(allowance));
-            if(Number(ethers.utils.formatEther(String(allowance))) < amount*price){
-                console.log("HELLLLO")
-                const txn = await erc20contract?.approve(contractAdds.raffle, ethers.utils.parseEther(String(amount*price)));
-                await txn.wait().then((res)=>{
-                    buytickets();
-                })
-            }
-
-            else{
-                buytickets();
-            }
-        }
-        catch(err){
-            setNotice("Check your wallet and Polygon network, then try again.")
-            setLoading(false);
-        }
-    }
-
-    async function buytickets(){
-        try{
-            const contract = await setRaffle();
-            
-            const txn = await contract?.enterGuacRaffle(number, amount);
-            await txn.wait().then((res)=>{
-                setLoading(false);
-                window.location.reload();
-            })
-        }
-        catch(err){
-            setNotice("Check your wallet and Polygon network, then try again.")
-            setLoading(false);
-        }
-
-
-    }
-
-    return(
-        <div className="flex min-w-0 max-w-full w-[340px]">
-            <div className="min-w-0 bg-gradient-to-b from-purple-500 shadow-xl shadow-black/40 to-lime-400 py-2 px-2 rounded-2xl border-2 border-black w-full p-2 mx-auto">
-                <CollectionArt address={data[0]} tokenId={data[1]} name={(name || "Prize") + " #" + data[1]}
-                  className="w-full h-auto aspect-square object-contain bg-white mx-auto rounded-2xl border-2 border-black" />
-                <h2 className="text-2xl bg-white w-fit max-w-full mx-auto px-4 rounded-full my-2 border-2 border-black">{name} #{tokenId}</h2>
-                <a target="_blank" className="text-blue-500 underline" href={link}>Check Item</a>
-
-                <div className="grid grid-cols-2 gap-2">
-                    <h2 className="bg-yellow-400 border-2 border-black text-black rounded-xl p-2">Participants: <br /> {entrants}</h2>
-                    <h2 className="bg-yellow-400 border-2 border-black text-black rounded-xl p-2">Tickets Sold: <br /> {ticketsSold}/{limit}</h2>
-                    <h2 className="bg-purple-400 col-span-2 text-white border-2 border-black rounded-xl py-2 w-full mx-auto">Your Tickets: {holding}/{limitPerWallet}</h2>
-                </div>
-                <h2 className="text-black bg-white w-fit rounded-t-none rounded-xl py-2 px-4 mx-auto text-[1.2rem] border-x-2 max-w-full border-black border-b-2">Price: {price} $GUAC</h2>
-                
-                <button disabled={loading} onClick={()=>{
-                    setTicketModal(true);
-                }} className="text-3xl bg-red-500 hover:bg-red-600 duration-200 text-white px-5 py-3 mt-4 rounded-xl border-2 border-black ">Buy Tickets</button>
-                
-                
-            </div> 
-            
-
-                {ticketModal && <QuantityDialog close={() => setTicketModal(false)}>
-                    <div className="relative flex flex-col items-center w-full p-4 pt-12">
-                        <div className="grid grid-flow-col grid-cols-3 items-center gap-5">
-                            <button disabled={loading || amount <= 1} aria-label="Decrease quantity" onClick={() => { changeAmount(-1)}} className="p-3">
-                                <Image width={1920} height={1080} src={arrowright} alt="" className="w-[3rem] rotate-180"/>
-                            </button>
-                            <div className="text-[2.5rem] text-center text-black">{amount}</div>
-                            <button disabled={loading} aria-label="Increase quantity" onClick={() => { changeAmount(1)}} className="p-3">
-                                <Image width={1920} height={1080} src={arrowright} alt="" className="w-[3rem]"/>
-                            </button>
-                        </div>
-                        
-                        {notice && <p role="alert" className="text-center text-black">{notice}</p>}
-                        {!loading ? <button onClick={approve} className={` group py-4 px-8 text-white rounded-xl border-2 border-black text-3xl bg-blue-400`}>
-                        Buy
-                        </button>:
-                         
-                        <MutatingDots
-                        visible={true}
-                        height="100"
-                        width="100"
-                        color="#a855f7"
-                        secondaryColor="#fff"
-                        radius="12.5"
-                        ariaLabel="mutating-dots-loading"
-                        wrapperStyle={{}}
-                        wrapperClass=""
-                        />
-                        }
-                        
-                    </div>
-                </QuantityDialog>}
+  return <div className={styles.prize} aria-live="polite">
+    <a className={styles.picture} href={openSea(collection,id)} target="_blank" rel="noopener noreferrer" aria-label={"View "+name+" on OpenSea"}>
+      <Art address={collection} id={id} tokenId={id} name={name} alt={name} className={styles.art}/>
+    </a>
+    <div className={styles.info}>
+      <a className={styles.name} href={openSea(collection,id)} target="_blank" rel="noopener noreferrer" title={name}><span>{label}</span> <b>#{id} ↗</b></a>
+      <p className={styles.price}>{money(price)} / ticket</p>
+      <dl>
+        <div><dt>Participants</dt><dd>{String(participants)}</dd></div>
+        <div><dt>Tickets sold</dt><dd>{String(sold)} / {String(total)}</dd></div>
+        <div><dt>Your tickets</dt><dd>{String(held)} / {String(limit)}</dd></div>
+      </dl>
+      <button className={styles.buy} disabled={loading || maximum.lte(0)} onClick={()=>{setNotice("");setTicketModal(true)}}>
+        {remaining.lte(0)?"Sold out":room.lte(0)?"Wallet limit reached":"Buy tickets"}
+      </button>
+    </div>
+    {ticketModal && <QuantityDialog close={()=>{if(!loading)setTicketModal(false)}}>
+      <div className={styles.order}>
+        <h2>{name}</h2>
+        <div>
+          <button aria-label="Decrease quantity" disabled={loading || amount<=1} onClick={()=>setAmount(amount-1)}>−</button>
+          <strong>{amount}</strong>
+          <button aria-label="Increase quantity" disabled={loading || maximum.lte(amount)} onClick={()=>setAmount(amount+1)}>+</button>
         </div>
-    )
+        <p>Total {money(cost)}</p>
+        {notice && <p role="alert">{notice}</p>}
+        <button className={styles.buy} disabled={loading} onClick={buy}>{loading?"Waiting for wallet…":"Buy"}</button>
+      </div>
+    </QuantityDialog>}
+  </div>
 }

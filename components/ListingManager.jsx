@@ -6,7 +6,7 @@ import { polygonReads } from "../utils/polygonReads"
 import { contractAdds } from "../utils/contractAdds"
 import raffleABI from "../utils/newAbis/raffleabi"
 import marketABI from "../utils/newAbis/minimartabi"
-import { inventory, nftABI, openSea, openSeaFields, parseListing, planAction, same } from "../utils/listingActions.mjs"
+import { maxRaffles, inventory, nftABI, openSea, openSeaFields, parseListing, planAction, same } from "../utils/listingActions.mjs"
 import Art from "./UI/CollectionArt"
 import { nftKey } from "../utils/gallery.mjs"
 import { createProposal, verifyProposal, contributorAddress } from "../utils/proposals.mjs"
@@ -202,7 +202,8 @@ export default function ListingManager({account, market, contributor, owner}) {
         <button disabled={busy} onClick={()=>{window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);setIncoming(null);setMessage("")}}>Dismiss</button>
       </section>}
       <form onSubmit={submit} hidden={!!review || !!incoming}>
-        <fieldset disabled={busy || pending}>
+        {!market && rows && <p role="status">{rows.length} of {maxRaffles} raffles active{rows.length>=maxRaffles ? ". Finish one before adding another." : ""}</p>}
+        <fieldset disabled={busy || pending || (!market && rows?.length>=maxRaffles)}>
           <legend>{market ? "New listing" : "New raffle"}</legend>
           {picked ? <>
             <div className={styles.summary}>
@@ -261,6 +262,7 @@ export default function ListingManager({account, market, contributor, owner}) {
         <button disabled={busy || pending} onClick={reload}>Refresh</button>
         {rows?.length === 0 && <p>No active listings.</p>}
         {rows?.map(item=><article key={item.index}>
+          {!market && <h4>Raffle {item.index+1}</h4>}
           {summary(item)}
           {market ? <button disabled={busy} onClick={()=>run(()=>inspect("unlist",item))}>Review unlisting</button> :
             item.sold === "0" ? <button disabled={busy} onClick={()=>run(()=>inspect("delete",item))}>Review deletion</button> :

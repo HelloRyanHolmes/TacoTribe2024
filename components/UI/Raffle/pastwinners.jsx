@@ -1,24 +1,20 @@
-import CollectionArt from "../CollectionArt"
+import Art from "../CollectionArt"
 import useCollectionName from "../useCollectionName"
+import styles from "../../../components/RaffleBoard.module.css"
+import {openSea} from "../../../utils/listingActions.mjs"
 
-export default function PastWinners({ data }) {
-    const nftName = useCollectionName(data[0])
-    const tokenId = String(data[1])
-    const winnerAddress = data[2]
-
-    return(
-        <>
-            <div className="bg-green-400 p-3 mb-10 text-center grid grid-cols-1 w-72 rounded-2xl text-white border-2 border-black">
-            <div className="bg-white w-full row-span-3 aspect-square border-2 border-black rounded-lg overflow-hidden">
-                <CollectionArt address={data[0]} tokenId={data[1]} name={(nftName || "Prize") + " #" + data[1]}
-                  className="mx-auto h-full bg-white w-full object-contain" />
-            </div>
-                
-                <div className="col-span-1">
-                    <h2 className="text-2xl mt-2 text-black">{nftName} #{tokenId}</h2>
-                    <a href={`https://polygonscan.com/address/${winnerAddress}`} target="_blank" className="text-sm text-blue-800 underline overflow-ellipsis w-full px-5">{winnerAddress.substring(0,5)+"..."+winnerAddress.substring(winnerAddress.length-5, winnerAddress.length)}</a>
-                </div>
-            </div>
-        </>
-    )
+export default function PastWinners({data}) {
+  const [collection,token,winner]=data
+  const id=String(token)
+  const label=useCollectionName(collection)||"Prize"
+  const name=label+" #"+id
+  return <article className={styles.result}>
+    <a href={openSea(collection,id)} aria-label={name} target="_blank" rel="noopener noreferrer">
+      <Art address={collection} tokenId={id} id={id} alt={name} name={name} className={styles.thumb}/>
+    </a>
+    <div>
+      <p title={name}><span>{label}</span> <b>#{id}</b></p>
+      <a href={"https://polygonscan.com/address/"+winner} title={winner} target="_blank" rel="noopener noreferrer">{winner.slice(0,5)}…{winner.slice(-4)}</a>
+    </div>
+  </article>
 }
