@@ -1,15 +1,39 @@
 import { get, put, BlobPreconditionFailedError } from "@vercel/blob"
 import { ethers } from "ethers"
-import { polygonReads } from "../../../utils/polygonReads"
 import { inboxRequest } from "../../../utils/inbox.mjs"
 
 export const dynamic="force-dynamic"
 export const runtime="nodejs"
 export const maxDuration=30
 
+const abi=new ethers.utils.Interface([
+  "function owner() view returns (address)",
+  "function ownerOf(uint256) view returns (address)"
+])
+
+// Require agreement on the wallet before granting access or accepting a draft.
+async function readOwner(to,method,args){
+  const data=abi.encodeFunctionData(method,args)
+  async function lookup(host){
+    const response=await fetch("https://"+host,{
+      method:"POST",cache:"no-store",signal:AbortSignal.timeout(4000),
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to,data},"latest"]})
+    })
+    if(!response.ok)throw Error("Polygon unavailable")
+    return abi.decodeFunctionResult(method,(await response.json()).result)[0]
+  }
+  const results=await Promise.all(["polygon-bor-rpc.publicnode.com","polygon.drpc.org"]
+    .map(host=>lookup(host).catch(()=>null)))
+  if(results[0] && results[0]===results[1])return results[0]
+  const third=await lookup("polygon.gateway.tenderly.co")
+  if(results.includes(third))return third
+  throw Error("Could not verify owner")
+}
+
 const store={
-  contractOwner:target=>new ethers.Contract(target,["function owner() view returns (address)"],polygonReads()).owner(),
-  nftOwner:item=>new ethers.Contract(item.collection,["function ownerOf(uint256) view returns (address)"],polygonReads()).ownerOf(item.id),
+  contractOwner:target=>readOwner(target,"owner",[]),
+  nftOwner:item=>readOwner(item.collection,"ownerOf",[item.id]),
   async read(path){
     const blob=await get(path,{access:"private",useCache:false})
     if(!blob)return {entries:[]}
