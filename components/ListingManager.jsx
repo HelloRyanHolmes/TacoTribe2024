@@ -10,6 +10,7 @@ import { maxRaffles, inventory, nftABI, openSea, openSeaFields, parseListing, pl
 import Art from "./UI/CollectionArt"
 import { nftKey } from "../utils/gallery.mjs"
 import { createProposal, verifyProposal, contributorAddress } from "../utils/proposals.mjs"
+import useProposalInbox from "./useProposalInbox"
 import WalletGallery from "./WalletGallery"
 import styles from "./ListingManager.module.css"
 
@@ -28,7 +29,7 @@ export default function ListingManager({account, market, contributor, owner}) {
   const title = market ? "MiniMart" : "Taco Raffle"
   const currency = "GUAC"
   const [incoming,setIncoming] = useState(null)
-  const [link,setLink] = useState("")
+  const [sent,setSent] = useState(false)
   const [rows,setRows] = useState(null)
   const [review,setReview] = useState(null)
   const [message,setMessage] = useState("")
@@ -88,7 +89,7 @@ export default function ListingManager({account, market, contributor, owner}) {
     if(contributor){
       if(action!=="create")throw Error("Only new proposals are available.")
       await checkDraft(item,polygonReads())
-      setLink("")
+      setSent(false)
       setReview({item,action,plan:{method:"proposal"}})
       return
     }
@@ -117,7 +118,9 @@ export default function ListingManager({account, market, contributor, owner}) {
       await checkDraft(item,signer.provider)
       if(!live.current)return
       const fragment=await createProposal(signer,{item,market,target:destination,owner})
-      setLink("https://dapps.tacotribe.shop/"+(market?"minimart":"raffle")+fragment)
+      if(!live.current)return
+      await inbox.submit(fragment)
+      setSent(true)
       return
     }
     const {plan,target} = await prepare(action,item,signer.provider)
@@ -152,6 +155,14 @@ export default function ListingManager({account, market, contributor, owner}) {
       setMessage("Approval confirmed. Review the separate listing transaction.")
     } else {
       setMessage("Confirmed. Refreshing listings…")
+      if(incoming?.id && proposalHash===incoming.hash){
+        try{await inbox.archive(incoming.id)}
+        catch{
+          setIncoming(null)
+          setMessage("Listing confirmed. Refresh listings and archive the proposal manually.")
+          return
+        }
+      }
       window.location.reload()
     }
   }
@@ -169,6 +180,13 @@ export default function ListingManager({account, market, contributor, owner}) {
   }
 
   const destination = market ? contractAdds.minimart : contractAdds.raffle
+  const inbox=useProposalInbox({account,market,owner,contributor,target:destination})
+  useEffect(()=>{
+    if(!inbox.unlocked && incoming?.id && !busy){
+      setIncoming(null)
+      setReview(null)
+    }
+  },[inbox.unlocked,incoming,busy])
   useEffect(()=>{
     if(contributor)return
     function readLink(){
@@ -187,11 +205,26 @@ export default function ListingManager({account, market, contributor, owner}) {
   return <details className={styles.panel} onToggle={e=>{
     if (e.currentTarget.open) {setShowGallery(true); if(rows === null) reload()}
   }}>
-    <summary>{contributor?"Propose a listing":incoming?"Review proposal":"Manage "+title}</summary>
+    <summary>{contributor?"Propose a listing":incoming?"Review proposal":"Manage "+title}{!contributor && inbox.pending && " (Pending proposals)"}</summary>
     <div className={styles.content}>
       <p>Polygon · {contributor?"Contributor":"Owner"} wallet {account.slice(0,6)}…{account.slice(-4)}</p>
+      {!contributor && !incoming && !review && <section>
+        <h3>Proposal inbox</h3>
+        {inbox.error && <p role="alert">{inbox.error} <button onClick={inbox.retry}>Retry</button></p>}
+        {!inbox.error && inbox.pending===null && <p>Checking for proposals...</p>}
+        {!inbox.error && inbox.pending===false && <p>No pending proposals.</p>}
+        {!inbox.unlocked && inbox.pending && <>
+          <p>Sign a free message to read and archive proposals for one hour.</p>
+          <button disabled={busy} onClick={()=>run(inbox.unlock)}>Unlock inbox</button>
+        </>}
+        {inbox.unlocked && inbox.rows.map(row=><p key={row.id}>
+          <button disabled={busy} onClick={()=>{setMessage("");setIncoming(row)}}>
+            Review NFT #{row.item.id} / {row.item.price} GUAC{!market && " per ticket"}
+          </button>
+        </p>)}
+      </section>}
       {incoming && !review && <section>
-        {incoming.invalid ? <p>Invalid or expired proposal. Ask for a fresh link.</p> : <>
+        {incoming.invalid ? <p>Invalid or expired proposal. Ask for a new submission.</p> : <>
           <h3>Signed {title} proposal</h3>
           <p>From {contributorAddress}</p>
           {summary(incoming.item)}
@@ -199,7 +232,12 @@ export default function ListingManager({account, market, contributor, owner}) {
           <p>Check the NFT and terms before accepting. Arrange the handoff separately. Only publish after the owner wallet holds this NFT.</p>
           <button disabled={busy} onClick={()=>run(()=>inspect("create",incoming.item,incoming.hash))}>Check ownership and review</button>
         </>}
-        <button disabled={busy} onClick={()=>{window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);setIncoming(null);setMessage("")}}>Dismiss</button>
+        <button disabled={busy} onClick={()=>{window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);setIncoming(null);setMessage("")}}>{incoming.id?"Back to inbox":"Dismiss"}</button>
+        {incoming.id && <button disabled={busy} onClick={()=>run(async()=>{
+          if(!window.confirm("Archive this proposal without publishing?"))return
+          await inbox.archive(incoming.id)
+          setIncoming(null)
+        })}>Archive proposal</button>}
       </section>}
       <form onSubmit={submit} hidden={!!review || !!incoming}>
         {!market && rows && <p role="status">{rows.length} of {maxRaffles} raffles active{rows.length>=maxRaffles ? ". Finish one before adding another." : ""}</p>}
@@ -247,13 +285,10 @@ export default function ListingManager({account, market, contributor, owner}) {
         {contributor && <>
           <p>Sign the terms for owner review. No NFT moves and no listing is published. The owner must hold the NFT before publishing.</p>
           <p>Owner wallet: {owner}</p>
-          {link && <>
-            <label>Send this link privately to the owner. It expires in seven days.<textarea readOnly rows={3} value={link} onFocus={e=>e.target.select()}/></label>
-            <button onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);setMessage("Proposal link copied.")})}>Copy proposal link</button>
-          </>}
+          {sent && <p role="status">Sent to the owner inbox. This proposal expires in seven days.</p>}
         </>}
-        {(!contributor || !link) && <button disabled={busy || pending} onClick={()=>run(confirm)}>{contributor?"Sign proposal in wallet":labels[review.plan.method]+" in wallet"}</button>}
-        <button disabled={busy || pending} onClick={()=>{setReview(null);setMessage("");setLink("")}}>{contributor&&link?"Done":"Cancel"}</button>
+        {(!contributor || !sent) && <button disabled={busy || pending} onClick={()=>run(confirm)}>{contributor?"Sign and submit":labels[review.plan.method]+" in wallet"}</button>}
+        <button disabled={busy || pending} onClick={()=>{setReview(null);setMessage("");setSent(false)}}>{contributor&&sent?"Done":"Cancel"}</button>
       </section>}
       <div role="status">{message || (busy && "Checking Polygon…")}</div>
       {hash && <a target="_blank" rel="noopener noreferrer" href={"https://polygonscan.com/tx/"+hash}>View transaction ↗</a>}

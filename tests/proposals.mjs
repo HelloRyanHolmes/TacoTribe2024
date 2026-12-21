@@ -26,3 +26,51 @@ for(const market of [true,false]){
  }
 }
 console.log("Offline proposal signing, signer restriction, amount, scope, expiry and tamper checks passed")
+
+const moduleUrl=source=>"data:text/javascript;base64,"+Buffer.from(source).toString("base64")
+const inboxSource=(await readFile(new URL("../utils/inbox.mjs",import.meta.url),"utf8"))
+  .replace('"ethers"',JSON.stringify(import.meta.resolve("ethers")))
+  .replace('"./listingActions.mjs"',JSON.stringify(new URL("../utils/listingActions.mjs",import.meta.url).href))
+  .replace('"./proposals.mjs"',JSON.stringify(moduleUrl(code)))
+const {inboxRequest,inboxTargets,accessText,proposalId}=await import(moduleUrl(inboxSource))
+const admin=ethers.Wallet.createRandom()
+const expires=Date.now()+3600000
+const auth={expires,signature:await admin.signMessage(accessText(admin.address,expires))}
+const files=new Map()
+let conflict=true
+const store={
+  contractOwner:async()=>admin.address,
+  nftOwner:async()=>testSigner.address,
+  read:async path=>files.get(path)||{entries:[]},
+  write:async(path,entries,version)=>{
+    if(conflict){conflict=false;return false}
+    assert.equal(version,files.get(path)?.version)
+    files.set(path,{entries,version:(version||0)+1})
+    return true
+  }
+}
+for(const scope of ["minimart","raffle"]){
+  const ctx={market:scope==="minimart",owner:admin.address,target:inboxTargets[scope],
+    item:scope==="minimart"?item:{...item,total:"350",limit:"6"}}
+  const hash=await mod.createProposal(testSigner,ctx)
+  const call=(action,fields={},overrides={})=>inboxRequest({scope,action,...fields},{...store,...overrides})
+  assert.deepEqual(await call("status"),{pending:false})
+  await assert.rejects(call("submit",{hash},{nftOwner:()=>admin.address}),{status:403})
+  await assert.rejects(call("submit",{hash:hash.replace("123.5","222")}),{status:403})
+  assert.deepEqual(await call("submit",{hash}),{sent:true})
+  assert.deepEqual(await call("submit",{hash}),{sent:true})
+  assert.deepEqual(await call("status"),{pending:true})
+  assert.deepEqual(await call("status",{scope:ctx.market?"raffle":"minimart"}),{pending:false})
+  await assert.rejects(call("submit",{hash:await mod.createProposal(testSigner,{...ctx,item:{...ctx.item,price:"11.0"}})}),{status:409})
+  await assert.rejects(call("list"),{status:401})
+  await assert.rejects(call("list",{auth},{contractOwner:()=>testSigner.address}),{status:401})
+  await assert.rejects(call("list",{auth:{...auth,expires:1}}),{status:401})
+  await assert.rejects(call("status",{scope:"pearls"}),{status:400})
+  assert.deepEqual(await call("list",{auth},{nftOwner:()=>admin.address}),{hashes:[hash]})
+  const id=proposalId(mod.verifyProposal(hash,ctx),ctx)
+  await assert.rejects(call("archive",{id}),{status:401})
+  assert.deepEqual(await call("archive",{auth,id}),{closed:true})
+  assert.deepEqual(await call("list",{auth}),{hashes:[]})
+  await assert.rejects(call("submit",{hash}),{status:409})
+}
+console.log("Both inboxes passed access, ownership, scope, conflict, duplicate and archive tests")

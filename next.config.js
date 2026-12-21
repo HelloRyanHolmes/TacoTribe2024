@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: { serverComponentsExternalPackages: ['@vercel/blob'] },
   // Bump the directory version when replacing any encoded assets.
   async headers() {
     return [{
