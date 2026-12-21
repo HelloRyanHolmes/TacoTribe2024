@@ -38,6 +38,7 @@ export default function Listings({address}) {
   return <section aria-label="Taco Raffle" className={styles.board}>
     <div className={styles.top}>
       <Image priority src={banner} width={2801} height={520} alt="Taco Raffle" className={styles.banner}/>
+      {count>1 && <p className={styles.unit}>Ticket prices in $GUAC</p>}
       <OwnerTools key={address}/>
     </div>
     <div className={styles.layout}>
