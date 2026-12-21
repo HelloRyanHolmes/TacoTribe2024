@@ -2,14 +2,18 @@
 
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 
+import { useWalletMenu } from '../../WalletSession'
+import styles from '../../WalletSession.module.css'
+
 export const WalletConnectButton = () => {
+  const open = useWalletMenu()
   return (
     <div className="flex">
     <ConnectButton.Custom>
       {({
         account,
         chain,
-        openAccountModal,
+
         openChainModal,
         openConnectModal,
         authenticationStatus,
@@ -43,12 +47,19 @@ export const WalletConnectButton = () => {
                   </button>
                 );
               }
+              const switchButton = (
+                <button type="button" className={styles.switch} onClick={open}
+                  title={account.address} aria-label={'Switch wallet, connected to ' + account.address}>
+                  Switch wallet
+                  <small>{account.address.slice(0,6)}…{account.address.slice(-4)}</small>
+                </button>
+              )
               if (chain.unsupported) {
-                return (
-                  <button onClick={openChainModal} type="button" className='bg-red-500 border-2 border-black text-black rounded-full px-3 py-1 shadow-xl transform transition duration-300 ease-in-out shadow-black/30 hover:-translate-y-1 hover:bg-red-300'>
-                    Wrong network
-                  </button>
-                );
+                return <div className="flex items-center gap-1">
+                  <button type="button" aria-label="Wrong network, switch to Polygon" onClick={openChainModal}
+                    className="rounded-lg bg-red-700 text-white px-1 text-xs">Fix<br/>chain</button>
+                  {switchButton}
+                </div>
               }
               return (
                 <div className='wallet-pair flex gap-3'>
@@ -80,11 +91,7 @@ export const WalletConnectButton = () => {
                     )}
                     {/* {chain.name} */}
                   </button>
-                  <button aria-label={'Wallet account ' + account.displayName} title={account.displayName} onClick={openAccountModal} type="button" className='account-button bg-yellow-400 border-2 border-black text-black rounded-full px-3 py-1 shadow-xl transform transition duration-300 ease-in-out shadow-black/20 hover:-translate-y-1 hover:bg-yellow-200'>
-                    {account.displayBalance
-                      ? account.displayBalance.replace(/\s+(MATIC|POL)$/i, " POL")
-                      : account.displayName}
-                  </button>
+                  {switchButton}
                 </div>
               );
             })()}
