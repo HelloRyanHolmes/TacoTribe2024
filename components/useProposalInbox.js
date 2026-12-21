@@ -2,7 +2,7 @@
 
 import {useEffect,useState} from "react"
 import {activeSigner} from "../utils/activeSigner"
-import {accessText,authorized,proposalId,sessionLength} from "../utils/inbox.mjs"
+import {accessText,authorized,proposalId,sessionLength,requestText,validRequest} from "../utils/inbox.mjs"
 import {verifyProposal} from "../utils/proposals.mjs"
 
 async function request(scope,action,fields={}){
@@ -17,7 +17,8 @@ async function request(scope,action,fields={}){
 
 export default function useProposalInbox({market,owner,account,contributor,target}){
   const scope=market?"minimart":"raffle"
-  const key="taco-inbox-"+owner.toLowerCase()
+  const identity=contributor?account:owner
+  const key=(contributor?"taco-mine-":"taco-inbox-")+identity.toLowerCase()
   const [auth,setAuth]=useState(null)
   const [rows,setRows]=useState([])
   const [pending,setPending]=useState(null)
@@ -26,16 +27,15 @@ export default function useProposalInbox({market,owner,account,contributor,targe
   const retry=()=>refresh(n=>n+1)
 
   useEffect(()=>{
-    if(contributor)return
     try{
       const saved=JSON.parse(sessionStorage.getItem(key))
-      if(authorized(saved,owner))setAuth(saved)
+      if(authorized(saved,identity,contributor))setAuth(saved)
       else sessionStorage.removeItem(key)
     }catch{}
-  },[key,owner,contributor])
+  },[key,identity,contributor])
 
   useEffect(()=>{
-    if(contributor)return
+    if(contributor && !auth)return
     let stopped=false, loading=false
     function lock(){
       try{sessionStorage.removeItem(key)}catch{}
@@ -47,13 +47,15 @@ export default function useProposalInbox({market,owner,account,contributor,targe
       if(loading || document.hidden)return
       loading=true
       try{
-        const result=await request(scope,auth?"list":"status",{auth})
+        const result=await request(scope,auth?(contributor?"mine":"list"):"status",{auth})
         if(stopped)return
         if(auth){
           const context={market,target,owner}
-          const proposals=result.hashes.map(hash=>{
+          const proposals=result.hashes.map((hash,index)=>{
             const verified=verifyProposal(hash,context)
-            return {...verified,hash,id:proposalId(verified,context)}
+            const {signature,closed,tx}=result.states[index]
+            const requested=!!signature && validRequest(signature,verified,context)
+            return {...verified,hash,id:proposalId(verified,context),requested,closed,tx}
           })
           setRows(proposals)
           setPending(proposals.length>0)
@@ -82,18 +84,25 @@ export default function useProposalInbox({market,owner,account,contributor,targe
   async function unlock(){
     const signer=await activeSigner(account)
     const expires=Date.now()+sessionLength
-    const signature=await signer.signMessage(accessText(owner,expires))
+    const signature=await signer.signMessage(accessText(identity,expires,contributor))
     const next={signature,expires}
-    if(!authorized(next,owner))throw Error("Connect the owner wallet.")
+    if(!authorized(next,identity,contributor))throw Error("Reconnect the correct wallet.")
     try{sessionStorage.setItem(key,JSON.stringify(next))}catch{}
     setPending(null)
     setAuth(next)
   }
-  async function archive(id){
-    await request(scope,"archive",{auth,id})
+  async function ask(row){
+    const signer=await activeSigner(account)
+    const signature=await signer.signMessage(requestText(row,{market,target,owner}))
+    await request(scope,"request",{auth,id:row.id,signature})
+    retry()
+  }
+  async function archive(id,tx){
+    await request(scope,"archive",{auth,id,tx})
     setRows(old=>old.filter(row=>row.id!==id))
     retry()
   }
-  return {unlocked:!!auth,pending,rows,error,retry,unlock,archive,
-    submit:hash=>request(scope,"submit",{hash})}
+  return {unlocked:!!auth,pending,rows,error,retry,unlock,archive,ask,
+    check:id=>request(scope,"check",{auth,id}),
+    submit:async hash=>{await request(scope,"submit",{hash});retry()}}
 }
