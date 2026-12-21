@@ -56,7 +56,7 @@ export function change(c,prev,key,value){
     }
     if(!outfits.has(s.Tops) && s.Head!==99){
       s.Body=bodyFor(s.Items,s.Body)
-      if(s.Hands||s.Face===14)s.Body=family(s.Body)===5?8:4
+      if(s.Face===14)s.Body=family(s.Body)===5?8:4
     }
   }
   if(c===1){
@@ -128,6 +128,7 @@ function randomLayers(c){
       add('Feet',.38)
       return s
     }
+    // Gloves overlay both existing arms. Keep the full shell chosen above.
     if(r<.82)add('Hands')
     else {
       add('Tops',.65,layers.Tops.ids.filter(n=>!outfits.has(n)))
@@ -138,7 +139,6 @@ function randomLayers(c){
     add('Head',.7,layers.Head.ids.filter(n=>n!==99))
     if(chance(.24))add('Face',1,[1,2,3,4,5,6,9,10,11,12,13])
     add('Eyes',.38,layers.Eyes.ids.filter(n=>n<19||n>24))
-    if(s.Hands)s.Body=s.Body===5?8:4
   }else if(c===1){
     if(s.Body%2){add('Eyewear',1,plainEyes);add('Mouth',1,layers.Mouth.ids.filter(n=>n>=4))}
     else add('Eyewear',.5,[1,2,3,4,5,7,8,9,10,11,12,15,20,22,23,24,25,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45])
