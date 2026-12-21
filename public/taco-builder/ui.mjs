@@ -88,7 +88,15 @@ $('collection').onchange=e=>{
 }
 $('roll').onclick=()=>{state=roll(c);refresh();paint()}
 $('reset').onclick=()=>{state=initial(c);refresh();paint()}
-$('theme').onclick=()=>document.body.classList.toggle('dark')
+$('theme').onclick=()=>$('theme').setAttribute('aria-pressed',document.body.classList.toggle('dark'))
+const more=document.querySelector('nav details')
+document.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && more.open){
+    more.open=false
+    more.querySelector('summary').focus()
+  }
+})
 $('save').onclick=()=>{
   const out=document.createElement('canvas')
   out.width=out.height=+$('size').value
