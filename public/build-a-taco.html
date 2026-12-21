@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build a Taco | Taco Tribe</title>
 <link rel="stylesheet" href="/taco-builder/style.css">
+<body class="dark">
 <header>
   <a class="brand" href="https://www.nft.tacotribe.shop/"><img src="/taco-builder/logo.webp" width="84" height="55" alt="Taco Tribe"></a>
   <nav aria-label="Taco Tribe">
@@ -20,7 +21,7 @@
     </details>
     <a href="https://dapps.tacotribe.shop/">Dapps</a>
   </nav>
-  <button id="theme" aria-label="Toggle dark mode" aria-pressed="false">
+  <button id="theme" aria-label="Toggle dark mode" aria-pressed="true">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
       <g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g>
@@ -32,8 +33,8 @@
 <div class="studio">
 <section class="preview">
 <canvas width="1024" height="1024" aria-label="Your character"></canvas>
-<div class="row"><button id="roll">⚄ Randomize</button><button id="reset">Reset</button></div>
-<div class="row"><select aria-label="Resolution" id="size"><option value="500">Original · 500</option><option value="1000" selected>HD · 1000</option><option value="1500">Ultra HD · 1500</option></select><button id="save" disabled>Save PNG ↓</button></div>
+<div class="row"><button id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></svg>Randomize</button><button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset</button></div>
+<div class="row"><select aria-label="Resolution" id="size"><option value="500">Original · 500</option><option value="1000" selected>HD · 1000</option><option value="1500">Ultra HD · 1500</option></select><button id="save" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></svg>Save PNG</button></div>
 <div id="status" role="status"></div>
 </section>
 <section class="picker">
@@ -47,7 +48,8 @@
 <dialog id="export" aria-label="Save your character">
 <img id="result" alt="Your finished PNG">
 <p>On iPhone, press and hold the image to save it.</p>
-<form method="dialog" class="row"><a id="download">Download PNG ↓</a><button>Close</button></form>
+<form method="dialog" class="row"><a id="download">Download PNG</a><button>Close</button></form>
 </dialog>
 <script type="module" src="/taco-builder/ui.mjs"></script>
+</body>
 </html>
