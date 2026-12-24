@@ -36,14 +36,16 @@ for(const [kind,expected] of Object.entries(cases)){
   const p=announcement(l),e=p.embeds[0]
   assert.deepEqual(p.allowed_mentions,{parse:[]})
   assert.equal(e.title,"Raffle tickets purchased!")
-  assert.equal(e.fields[0].value,expected.name+" #"+expected.id)
-  assert.equal(e.fields[1].value,"0x6f51...6d8c")
-  assert.equal(e.fields[2].value,"20")
-  assert.equal(e.fields[3].value,"40,000 GUAC")
-  assert.equal(e.fields[4].value,expected.remaining)
-  assert.equal(e.image.url,"https://dapps.tacotribe.shop/api/nft-art/"+expected.collection+"/"+expected.id)
-  assert.ok(e.fields.at(-1).value.includes("[Enter the raffle](https://dapps.tacotribe.shop/raffle)"))
-  assert.ok(e.fields.at(-1).value.includes(hash))
+  assert.ok(e.description.includes(expected.name+" #"+expected.id+" | Buyer 0x6f51...6d8c"))
+  assert.deepEqual(e.fields,[
+    {name:"Tickets",value:"20",inline:true},
+    {name:"Spent",value:"40,000 GUAC",inline:true},
+    {name:"Tickets remaining",value:expected.remaining,inline:true}
+  ])
+  assert.equal(e.image,undefined)
+  assert.equal(e.thumbnail.url,"https://dapps.tacotribe.shop/api/nft-art/"+expected.collection+"/"+expected.id)
+  assert.ok(e.description.includes("[Enter the raffle](https://dapps.tacotribe.shop/raffle)"))
+  assert.ok(e.description.includes(hash))
   assert.ok(!JSON.stringify(p).includes(buyer))
   assert.equal((await verifyListing(hash,rpc,block-1,32,0,0)).status,"ignored")
   assert.equal((await verifyListing(hash,rpc,block-1,32,0,productionCutoff)).status,"ignored")

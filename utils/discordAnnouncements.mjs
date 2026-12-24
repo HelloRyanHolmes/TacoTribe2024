@@ -336,15 +336,14 @@ function ticketEmbed(l){
   const [whole,fraction]=ethers.utils.formatEther(l.cost).split(".")
   const amount=whole.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction==="0"?"":"."+fraction)
   const fields=[
-    {name:"Prize",value:l.name+" #"+l.id,inline:false},
-    {name:"Buyer",value:wallet,inline:true},
-    {name:"Tickets purchased",value:l.count,inline:true},
-    {name:"Total spent",value:amount+" GUAC",inline:true}
+    {name:"Tickets",value:l.count,inline:true},
+    {name:"Spent",value:amount+" GUAC",inline:true}
   ]
   if(l.remaining!==undefined)fields.push({name:"Tickets remaining",value:l.remaining,inline:true})
-  fields.push({name:"Links",value:"[Enter the raffle]("+ORIGIN+"/raffle) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"})
-  return {allowed_mentions:{parse:[]},embeds:[{title:"Raffle tickets purchased!",url:ORIGIN+"/raffle",color:0xfacc14,fields,
-    image:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+l.id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
+  const description=l.name+" #"+l.id+" | Buyer "+wallet+"\n"+
+    "[Enter the raffle]("+ORIGIN+"/raffle) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"
+  return {allowed_mentions:{parse:[]},embeds:[{title:"Raffle tickets purchased!",url:ORIGIN+"/raffle",color:0xfacc14,description,fields,
+    thumbnail:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+l.id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
 }
 
 export function announcement(listing) {
