@@ -118,5 +118,5 @@ export async function verifyStake({hash,rpc,tx,receipt,block,head,depth,collecti
   if(!check||!same(check.hash,receipt.blockHash))return done("pending")
   return {status:"verified",listing:{kind:"stake",hash:hash.toLowerCase(),contract:STAKING.toLowerCase(),block,
     blockHash:receipt.blockHash.toLowerCase(),collection,recipient:wallet,count:newlyStaked.length,
-    representativeId:newlyStaked[0],name:labels[collection]||"NFT"}}
+    representativeId:newlyStaked[0],candidateIds:newlyStaked.slice(0,3),name:labels[collection]||"NFT"}}
 }

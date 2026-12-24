@@ -242,7 +242,7 @@ async function verifyClaim({hash,rpc,tx,receipt,block,head,depth}){
   return {status:"verified",listing:{kind:"claim",hash:hash.toLowerCase(),
     contract:STAKING.toLowerCase(),block,blockHash:receipt.blockHash.toLowerCase(),
     collection,recipient,amount:sum.toString(),count:ids.length,
-    ...(ids.length===1?{id:ids[0]}:{representativeId:ids[0]}),name:labels[collection]||"NFT"}}
+    ...(ids.length===1?{id:ids[0]}:{representativeId:ids[0],candidateIds:ids.slice(0,3)}),name:labels[collection]||"NFT"}}
 }
 function claimEmbed(l){
   const wallet=l.recipient.slice(0,6)+"..."+l.recipient.slice(-4)
@@ -414,7 +414,7 @@ export async function dispatchListing(listing,store,send,now=Date.now()) {
   return done(next.status==="queued"?"pending":next.status)
 }
 
-export async function sendDiscord(url,payload,fetcher=fetch) {
+export async function sendDiscord(url,payload,fetcher=fetch,attachment=null) {
   let endpoint
   try{
     endpoint=new URL(url)
@@ -422,8 +422,19 @@ export async function sendDiscord(url,payload,fetcher=fetch) {
        endpoint.search || endpoint.hash || endpoint.username || endpoint.password) return {status:"failed"}
     endpoint.searchParams.set("wait","true")
   }catch{return {status:"failed"}}
-  const response=await fetcher(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),
-    redirect:"error",signal:AbortSignal.timeout(6000)})
+  // Upload the verified bounded PNG with the message. Discord no longer has
+  // to fetch a remote artwork URL after the post has been accepted.
+  const options={method:"POST",redirect:"error",signal:AbortSignal.timeout(6000)}
+  if(attachment){
+    const form=new FormData()
+    form.set("payload_json",JSON.stringify(payload))
+    form.set("files[0]",new Blob([attachment.bytes],{type:"image/png"}),attachment.filename)
+    options.body=form
+  }else{
+    options.headers={"Content-Type":"application/json"}
+    options.body=JSON.stringify(payload)
+  }
+  const response=await fetcher(endpoint,options)
   if (response.status===429) {
     let seconds=Number(response.headers?.get("retry-after"))
     try{seconds=Number((await response.json()).retry_after)||seconds}catch{}
