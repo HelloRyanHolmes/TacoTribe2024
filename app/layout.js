@@ -14,6 +14,7 @@ import Providers from '../utils/Providers'
 
 //Components
 import Navbar from "../components/Navbar"
+import AnnouncementRetry from "../components/AnnouncementRetry"
 import Loader from "../components/UI/Loader/Loader"
 
 export const metadata = {
@@ -69,6 +70,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={font.className + " select-non bg-white"}>
         <Providers>
+          <AnnouncementRetry />
           <Loader />
           <Navbar />
           {children}

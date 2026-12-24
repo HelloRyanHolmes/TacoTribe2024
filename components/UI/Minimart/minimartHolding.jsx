@@ -1,4 +1,5 @@
 import CollectionArt from "../CollectionArt";
+import { queueAnnouncement } from "../../../utils/announcementClient";
 import { EvmChain } from "@moralisweb3/common-evm-utils";
 import { ethers } from "ethers";
 import Moralis from "moralis";
@@ -130,7 +131,9 @@ export default function MinimartHolding({ contractAddress, listed }) {
       price = ethers.utils.parseEther(String(price));
 
       const txn = await contract.setMinimartItem(contractAddress, tokenId, price);
-      txn.wait().then(() => {
+      await txn.wait().then((receipt) => {
+        if(receipt.status!==1)throw Error("Listing failed");
+        queueAnnouncement(txn.hash);
         setLoading(false);
         Swal.fire({
           icon: "success",
