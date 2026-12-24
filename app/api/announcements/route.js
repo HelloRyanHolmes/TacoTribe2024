@@ -1,4 +1,5 @@
 import { prepareDiscordMedia } from "../../../utils/discordMedia.mjs"
+import { delegationTraceParams, delegatedFallbackIdentity, delegatedEnvelope } from "../../../utils/delegatedClaims.mjs"
 import { get, put, BlobPreconditionFailedError } from "@vercel/blob"
 import { ORIGIN, isHash, verifyListing, dispatchListing, sendDiscord, makeHintGuard } from "../../../utils/discordAnnouncements.mjs"
 
@@ -25,16 +26,56 @@ const store={
   }
 }
 
-async function rpc(method,params){
-  const response=await fetch(process.env.ANNOUNCEMENT_POLYGON_RPC,{method:"POST",cache:"no-store",redirect:"error",
+const MAX_TRACE_BYTES=4*1024*1024
+async function rpcAt(url,method,params,timeout=4000){
+  const response=await fetch(url,{method:"POST",cache:"no-store",redirect:"error",
     headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params}),
-    signal:AbortSignal.timeout(4000)})
-  if (!response.ok) throw Error("RPC unavailable")
-  const result=await response.json()
+    signal:AbortSignal.timeout(timeout)})
+  if(!response.ok)throw Error("RPC unavailable")
+  let result
+  if(method==="debug_traceTransaction"){
+    if(Number(response.headers.get("content-length"))>MAX_TRACE_BYTES||!response.body)throw Error("Trace oversized")
+    const reader=response.body.getReader(),chunks=[]
+    let size=0
+    try{
+      while(true){
+        const {done,value}=await reader.read()
+        if(done)break
+        size+=value.length
+        if(size>MAX_TRACE_BYTES)throw Error("Trace oversized")
+        chunks.push(Buffer.from(value))
+      }
+      result=JSON.parse(Buffer.concat(chunks).toString("utf8"))
+    }finally{void reader.cancel().catch(()=>{})}
+  }else result=await response.json()
   if (result.error||!("result" in result)) throw Error("RPC unavailable")
   return result.result
 }
+const rpc=(method,params)=>rpcAt(process.env.ANNOUNCEMENT_POLYGON_RPC,method,params)
 
+// Only the narrow verified delegated-claim path can call this. Where the
+// configured RPC does not offer debug traces, use one bounded public Polygon
+// trace read; independently verify the fallback's chain and canonical outer
+// transaction identity, then verify inner trace logs against PRIMARY receipt.
+async function readDelegatedTrace(hash,{tx,receipt},started){
+  if(!delegatedEnvelope(tx))throw Error("Unsupported delegated envelope")
+  try{
+    const timeout=Math.min(4000,14000-(Date.now()-started))
+    if(timeout<=0)throw Error("Trace deadline")
+    const trace=await rpcAt(process.env.ANNOUNCEMENT_POLYGON_RPC,"debug_traceTransaction",delegationTraceParams(hash),timeout)
+    if(trace)return trace
+  }catch{/* configured trace endpoint may be unsupported */}
+  const timeout=Math.min(6000,16000-(Date.now()-started))
+  if(timeout<=0)throw Error("Trace fallback deadline")
+  const url="https://polygon.drpc.org",read=(method,params)=>rpcAt(url,method,params,timeout)
+  const [secondaryChain,secondaryTx,secondaryReceipt,secondaryBlock,trace]=await Promise.all([
+    read("eth_chainId",[]),read("eth_getTransactionByHash",[hash]),read("eth_getTransactionReceipt",[hash]),
+    read("eth_getBlockByNumber",[receipt.blockNumber,false]),read("debug_traceTransaction",delegationTraceParams(hash))
+  ])
+  if(!delegatedFallbackIdentity({tx,receipt,secondaryChain,secondaryTx,secondaryReceipt,secondaryBlock})||!trace)
+    throw Error("Delegated trace identity unavailable")
+  return trace
+}
 export async function POST(request){
   const started=Date.now()
   const storeWebhook=process.env.DISCORD_GUAC_STORE_WEBHOOK
@@ -67,7 +108,8 @@ export async function POST(request){
   }catch{return reply("ignored",400)}
   try{
     const status=await guard(hash,async()=>{
-      const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation,ticketActivation,stakeActivation)
+      const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation,ticketActivation,stakeActivation,
+        (txHash,proof)=>readDelegatedTrace(txHash,proof,started))
       if (result.status!=="verified") return result.status
       const webhook=["claim","stake"].includes(result.listing.kind)?claimsWebhook:storeWebhook
       const dispatch=await dispatchListing(result.listing,store,async payload=>{

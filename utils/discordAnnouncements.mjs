@@ -1,5 +1,6 @@
 import { ethers } from "ethers"
 import { stakingMethod, verifyStake } from "./stakingAlerts.mjs"
+import { delegatedEnvelope, delegatedMintRecipient, delegatedClaimCall, delegationTraceParams, delegatedReceiptType, delegatedRuntimeProof } from "./delegatedClaims.mjs"
 
 export const ORIGIN = "https://dapps.tacotribe.shop"
 export const MARKET = "0x9c998aE8f5D156B54163990DDcfE97da242A499B"
@@ -52,7 +53,7 @@ const tag = n => ethers.utils.hexValue(n)
 const finite = v => Number.isSafeInteger(v) && v >= 0
 
 // Only authoritative RPC values are used, never the browser's supplied pricing or metadata.
-export async function verifyListing(hash, rpc, activation, depth=32, claimActivation=0, ticketActivation=0, stakeActivation=0) {
+export async function verifyListing(hash, rpc, activation, depth=32, claimActivation=0, ticketActivation=0, stakeActivation=0, traceReader=null) {
   const marketEnabled=finite(activation)&&activation>0
   const claimsEnabled=finite(claimActivation)&&claimActivation>0
   const ticketsEnabled=finite(ticketActivation)&&ticketActivation>0
@@ -75,6 +76,27 @@ export async function verifyListing(hash, rpc, activation, depth=32, claimActiva
     }
     if(!claimsEnabled||block<claimActivation)return done("ignored")
     return verifyClaim({hash,rpc,tx,receipt,block,head,depth})
+  }
+  if(delegatedEnvelope(tx)){
+    const recipient=delegatedMintRecipient(receipt,GUAC)
+    if(!claimsEnabled||block<claimActivation||!recipient||!delegatedReceiptType(tx,receipt))return done("ignored")
+    if(number(tx.type)===2&&!same(tx.from,recipient))return done("ignored")
+    if(head-block+1<depth)return done("pending")
+    const canonical=await rpc("eth_getBlockByNumber",[tag(block),false])
+    if(!canonical||!same(canonical.hash,receipt.blockHash))return done("pending")
+    let trace,runtime
+    try{
+      [trace,runtime]=await Promise.all([
+        traceReader?traceReader(hash,{tx,receipt}):rpc("debug_traceTransaction",delegationTraceParams(hash)),
+        delegatedRuntimeProof(tx,recipient,block,rpc)
+      ])
+    }catch{return done("pending")}
+    if(!trace)return done("pending")
+    if(!runtime)return done("ignored")
+    const call=delegatedClaimCall({tx,receipt,trace,staking:STAKING,token:GUAC,
+      claimSelectors:[iface.getSighash("claim"),iface.getSighash("claimAll")]})
+    if(!call)return done("ignored")
+    return verifyClaim({hash,rpc,tx,receipt,block,head,depth,claimCall:call,canonicalChecked:true})
   }
   const market=same(tx.to,MARKET)
   if (!market && !same(tx.to,RAFFLE)) return done("ignored")
@@ -204,10 +226,11 @@ async function verifyCompletion({hash,rpc,tx,receipt,block,market,method,a}) {
 // Only explicit claim methods at the pinned staking contract may announce.
 // Each NFT claim produces a genuine GUAC ERC20 mint from zero to the tx sender.
 // Sum distinct receipt logs with integer arithmetic; never trust the UI estimate.
-async function verifyClaim({hash,rpc,tx,receipt,block,head,depth}){
-  const data=tx.input||tx.data
+async function verifyClaim({hash,rpc,tx,receipt,block,head,depth,claimCall=null,canonicalChecked=false}){
+  const data=claimCall?claimCall.input:tx.input||tx.data
+  const caller=claimCall?claimCall.from:tx.from
   const method=typeof data==="string"&&["claim","claimAll"].find(m=>data.toLowerCase().startsWith(iface.getSighash(m)))
-  if(!method||data.length>131200||!ethers.utils.isAddress(tx.from)||same(tx.from,ethers.constants.AddressZero))return done("ignored")
+  if(!method||data.length>131200||!ethers.utils.isAddress(caller)||same(caller,ethers.constants.AddressZero))return done("ignored")
   let type,ids
   try{
     const args=iface.decodeFunctionData(method,data)
@@ -218,9 +241,11 @@ async function verifyClaim({hash,rpc,tx,receipt,block,head,depth}){
   const collection=stakingCollections[type]
   if(!collection||!ids.length||ids.length>2048||new Set(ids).size!==ids.length)return done("ignored")
   if(head-block+1<depth)return done("pending")
-  const canonical=await rpc("eth_getBlockByNumber",[tag(block),false])
-  if(!canonical||!same(canonical.hash,receipt.blockHash))return done("pending")
-  const recipient=tx.from.toLowerCase()
+  if(!canonicalChecked){
+    const canonical=await rpc("eth_getBlockByNumber",[tag(block),false])
+    if(!canonical||!same(canonical.hash,receipt.blockHash))return done("pending")
+  }
+  const recipient=caller.toLowerCase()
   const logs=(receipt.logs||[]).filter(log=>same(log.address,GUAC)&&Array.isArray(log.topics)&&same(log.topics[0],transferTopic))
   if(logs.length!==ids.length)return done("ignored")
   let sum=ethers.constants.Zero
