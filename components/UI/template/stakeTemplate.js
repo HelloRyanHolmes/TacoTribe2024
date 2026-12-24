@@ -2,7 +2,8 @@ import CollectionPortrait from "../Staking/CollectionPortrait";
 
 
 import { ethers } from "ethers";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { isWalletSelection } from "../../../utils/activeSigner";
 import { useGlobalContext } from "../../../context/MainContext";
 
 
@@ -21,16 +22,21 @@ import { polygonReads } from "../../../utils/polygonReads"
 import { readHoldings } from "../../../utils/readHoldings.mjs"
 
 export default function StakeTemplate({ tacoType }) {
-  const { address } = useAccount()
+  const { address, connector } = useAccount()
   const { refreshGuac } = useGlobalContext()
   const [holdings, setHoldings] = useState(null)
   const [retry, setRetry] = useState(0)
+  const scope = useRef({ address, connector, tacoType })
+  scope.current = { address, connector, tacoType }
+  const isCurrentSelection = () => isWalletSelection(address, connector) &&
+    scope.current.address === address && scope.current.connector === connector && scope.current.tacoType === tacoType
   const refreshHoldings = () => {
+    if (!isCurrentSelection()) return
     setHoldings(null)
     setRetry(value => value + 1)
     refreshGuac()
   }
-  const current = holdings?.address === address && holdings?.type === tacoType ? holdings : null
+  const current = holdings?.address === address && holdings?.connector === connector && holdings?.type === tacoType ? holdings : null
   const holdingValue = current?.items || []
   const loading = !current
   const balance = holdingValue.length
@@ -41,18 +47,18 @@ export default function StakeTemplate({ tacoType }) {
   const reward = rewardAmount[tacoType]
 
   useEffect(() => {
-    if (!address) return
+    if (!address || !connector) return
     let cancelled = false
     const contract = tacoType === 8
       ? new ethers.Contract(contractAdds.sauceInfo, sauceInfoabi, polygonReads())
       : new ethers.Contract(contractAdds.consolidation, abinew, polygonReads())
     readHoldings(contract, tacoType, address).then(items => {
-      if (!cancelled) setHoldings({ address, type: tacoType, items })
+      if (!cancelled && isCurrentSelection()) setHoldings({ address, connector, type: tacoType, items })
     }).catch(() => {
-      if (!cancelled) setHoldings({ address, type: tacoType, error: true })
+      if (!cancelled && isCurrentSelection()) setHoldings({ address, connector, type: tacoType, error: true })
     })
     return () => { cancelled = true }
-  }, [address, tacoType, retry])
+  }, [address, connector, tacoType, retry])
 
   const [nftType, setNftType] = useState(1);
 

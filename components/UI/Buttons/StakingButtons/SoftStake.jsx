@@ -1,5 +1,5 @@
 import { queueAnnouncement } from "../../../../utils/announcementClient"
-import { activeSigner } from "../../../../utils/activeSigner"
+import { activeSigner, isWalletSelection } from "../../../../utils/activeSigner"
 import TokenArt from "./TokenArt";
 import { stakingItemUrl } from "../../../../utils/stakingLinks.mjs";
 import Image from "next/image";
@@ -28,7 +28,7 @@ const error = "/art/ui/oops.png"
 
 
 const SoftStake = ({ holding, tacoType, onRefresh }) => {
-  const { address, isConnected } = useAccount();
+  const { address, connector } = useAccount();
   const displayNFT = useMemo(() => visibleHoldings(holding, tacoType, 1), [holding, tacoType])
 
   const add = contractAdds.staking;
@@ -37,7 +37,7 @@ const SoftStake = ({ holding, tacoType, onRefresh }) => {
 
   async function stakingSetup() {
     try {
-      const signer = await activeSigner(address)
+      const signer = await activeSigner(address, connector)
       const contract = new ethers.Contract(add, stakingabi, signer);
 
       return contract;
@@ -168,7 +168,7 @@ const SoftStake = ({ holding, tacoType, onRefresh }) => {
       refresh = true;
       const result = await claimInBatches({
         tacoType, tokenIds: ids,
-        getContract: async () => new ethers.Contract(add, stakingabi, await activeSigner(address)),
+        getContract: async () => new ethers.Contract(add, stakingabi, await activeSigner(address, connector)),
         onProgress: ({ phase, total, completed, count }) => {
           const step = phase === "checking" ? "Checking next batch" : phase === "approve" ? "Approve " + count + " NFTs in your wallet" : phase === "confirming" ? "Confirming " + count + " NFTs" : "Batch confirmed";
           setLoader("Claim All: " + completed + "/" + total + " NFTs confirmed. " + step + "…");
@@ -184,21 +184,25 @@ const SoftStake = ({ holding, tacoType, onRefresh }) => {
         }
       });
       setLoader(false);
+      const changed = !isWalletSelection(address, connector);
+      const resumeHint = changed
+        ? "Return to the original wallet (" + address.slice(0,6) + "..." + address.slice(-4) + ") and then click Claim All to resume. Your current wallet was not changed."
+        : "Click Claim All again to resume the remaining NFTs.";
       if (!result.error) {
-        await notify("GUAC Claimed!", result.confirmed.length + " NFTs confirmed successfully.", { icon: "success", confirmButtonText: "LFG!" });
+        await notify("GUAC Claimed!", result.confirmed.length + " NFTs confirmed successfully." + (changed ? " These claims belong to your original wallet." : ""), { icon: "success", confirmButtonText: "LFG!" });
       } else {
         console.log("Claim All stopped", result.error);
         const confirmed = result.confirmed.length;
         const remaining = result.remaining.length;
         if (result.pendingHash) {
-          await notify("Claim All paused", confirmed + " NFTs confirmed; " + remaining + " remain unconfirmed (including the pending batch). Check the previous transaction before resuming.", {
+          await notify("Claim All paused", confirmed + " NFTs confirmed; " + remaining + " remain unconfirmed (including the pending batch). Check the previous transaction before resuming. " + resumeHint, {
             icon: "warning", footer: '<a target="_blank" rel="noopener noreferrer" href="https://polygonscan.com/tx/' + result.pendingHash + '">View transaction on PolygonScan</a>'
           });
         } else {
           const rejected = [result.error?.code, result.error?.error?.code].some(code => code === 4001 || code === "ACTION_REJECTED");
           await notify("Claim All stopped", confirmed + " NFTs confirmed; " + remaining + " remain. " +
             (rejected ? "Wallet approval was declined. " : "The next batch could not be completed. Check your wallet if it shows a pending request. ") +
-            "Click Claim All again to resume the remaining NFTs.", { icon: "warning" });
+            resumeHint, { icon: "warning" });
         }
       }
     } finally {

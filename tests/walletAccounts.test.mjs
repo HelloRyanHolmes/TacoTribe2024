@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { EventEmitter } from "node:events"
 import { createConfig, getAccount, watchAccount } from "@wagmi/core"
 import { readAccounts, reconcile, switchError, supportsPicker } from "../utils/walletAccounts.mjs"
-import { activeSigner } from "../utils/activeSigner.js"
+import { activeSigner, isWalletSelection } from "../utils/activeSigner.js"
 
 const main = "0x"+"11".repeat(20)
 const owner = "0x"+"22".repeat(20)
@@ -60,4 +60,70 @@ test("wagmi, signer, owner session and mobile resume follow wallet selection", a
   reconcile(config,connector,main,[])
   assert(!getAccount().isConnected)
   stop()
+})
+
+test("unchanged authorized-list event retains only explicit secondary choice, real changes release it",async()=>{
+ const config=createConfig({publicClient:{chain:{id:137}}})
+ const connector=new EventEmitter(),newConnector=new EventEmitter()
+ connector.id="test";newConnector.id="other"
+ const third="0x"+"33".repeat(20)
+ let requests=[]
+ connector.getProvider=async()=>({request:async ({method})=>{
+  requests.push(method)
+  if(method==="eth_chainId")return "0x89"
+  if(method==="eth_accounts")return [main,owner,third]
+  throw Error("Unexpected wallet action "+method)
+ }})
+ config.setState(s=>({...s,connector,status:"connected",data:{account:main,chain:{id:137}}}))
+ let choice=reconcile(config,connector,main,[main,owner,third],null,owner)
+ assert.equal(choice.explicit,true)
+ assert.equal(getAccount().address,owner)
+ assert.equal(await (await activeSigner(owner,connector)).getAddress(),owner)
+ // An unchanged MetaMask account-list event may still make wagmi echo main.
+ connector.emit("change",{account:main})
+ assert.equal(getAccount().address,main)
+ choice=reconcile(config,connector,main,[main,owner,third],choice)
+ assert.equal(getAccount().address,owner);assert.equal(choice.explicit,true)
+ assert.equal(await (await activeSigner(owner,connector)).getAddress(),owner)
+ // A real wallet primary change to third must supersede the old explicit pick.
+ choice=reconcile(config,connector,owner,[third,main,owner],choice)
+ assert.equal(getAccount().address,third);assert.equal(choice.explicit,false)
+ assert(!isWalletSelection(owner,connector))
+ // Explicitly choose secondary again, then remove it from authorized accounts.
+ choice=reconcile(config,connector,third,[third,main,owner],choice,owner)
+ choice=reconcile(config,connector,owner,[third,main],choice)
+ assert.equal(getAccount().address,third);assert.equal(choice.explicit,false)
+ // A different connector with the same list cannot inherit old explicit choice.
+ config.setState(s=>({...s,connector:newConnector,status:"connected",data:{account:main,chain:{id:137}}}))
+ const changed=reconcile(config,newConnector,main,[main,owner],{explicit:true,address:owner,primary:main,connector})
+ assert.equal(changed.address,main);assert.equal(changed.explicit,false)
+ assert(requests.every(m=>m==="eth_accounts"||m==="eth_chainId"))
+})
+
+test("activeSigner rejects genuine connector or account changes during async provider lookup",async()=>{
+ const config=createConfig({publicClient:{chain:{id:137}}})
+ const old=new EventEmitter(),other=new EventEmitter()
+ old.id="old";other.id="other"
+ const wallet={request:async({method})=>{
+  if(method==="eth_chainId")return "0x89"
+  if(method==="eth_accounts")return [main,owner]
+  throw Error("Unexpected wallet action "+method)
+ }}
+ let release
+ old.getProvider=()=>new Promise(resolve=>{release=resolve})
+ config.setState(s=>({...s,connector:old,status:"connected",data:{account:owner,chain:{id:137}}}))
+ let pending=activeSigner(owner,old)
+ assert(release)
+ // Same address but different connector is still a real selection change.
+ config.setState(s=>({...s,connector:other,status:"connected",data:{account:owner,chain:{id:137}}}))
+ release(wallet)
+ await assert.rejects(pending,/selection changed/)
+ await assert.rejects(activeSigner(owner,old),/Reconnect/)
+ config.setState(s=>({...s,connector:old,status:"connected",data:{account:owner,chain:{id:137}}}))
+ pending=activeSigner(owner,old)
+ assert(release)
+ config.setState(s=>({...s,data:{...s.data,account:main}}))
+ release(wallet)
+ await assert.rejects(pending,/selection changed/)
+ assert.equal(getAccount().address,main)
 })

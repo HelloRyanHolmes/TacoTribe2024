@@ -27,15 +27,18 @@ export function reconcile(config, connector, before, accounts, choice, requested
     config.clearState()
     return null
   }
-  const preserve = choice?.connector === connector && equal(primary,choice.primary) &&
-    equal(before,choice.address) && accounts.some(a=>equal(a,before))
-  const address = accounts.find(a=>equal(a,requested)) || (preserve ? before : primary)
+  // Wagmi may temporarily echo the primary address when the wallet emits
+  // its unchanged list (for example returning from a transaction). Retain
+  // only the user's explicit selection on this connector and same primary.
+  // A real provider primary/permission change supersedes that choice.
+  const preserve = choice?.explicit === true && choice.connector === connector && equal(primary,choice.primary) &&
+    accounts.some(a=>equal(a,choice.address))
+  const address = accounts.find(a=>equal(a,requested)) || (preserve ? choice.address : primary)
   if (!equal(address,before)) {
     config.setState(state=>({...state,data:{...state.data,account:address}}))
   }
-  return {address,primary,connector}
+  return {address,primary,connector,explicit:Boolean(requested)||preserve}
 }
-
 export function switchError(error) {
   if (error?.code === 4001 || error?.code === "ACTION_REJECTED") return "Account selection cancelled."
   if (error?.code === -32002) return "Open MetaMask to finish the pending request."

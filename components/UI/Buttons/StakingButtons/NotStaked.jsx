@@ -19,7 +19,7 @@ const error = "/art/ui/oops.png"
 
 
 export default function NotStaked({ holding, tacoType, onRefresh }) {
-  const { address, isConnected } = useAccount();
+  const { address, connector } = useAccount();
 
   const { setLoader } = useGlobalContext();
 
@@ -30,7 +30,7 @@ export default function NotStaked({ holding, tacoType, onRefresh }) {
 
   async function stakingSetup() {
     try {
-      const signer = await activeSigner(address)
+      const signer = await activeSigner(address, connector)
       const contract = new ethers.Contract(add, stakingabi, signer);
 
       return contract;
@@ -226,4 +226,3 @@ export default function NotStaked({ holding, tacoType, onRefresh }) {
     </div>
   )
 }
-
