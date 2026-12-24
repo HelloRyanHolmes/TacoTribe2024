@@ -3,7 +3,7 @@ import { useState } from "react"
 
 import artwork from "../../../../utils/tokenArtwork"
 
-export default function TokenArt({ type, tokenId, name, className, original, discovery, fallback }) {
+export default function TokenArt({ type, tokenId, name, className, original, discovery, fallback, itemHref }) {
   const [attempt, setAttempt] = useState(0)
   const sources = artwork[type] || []
   const style = className || 'w-60 aspect-square mx-auto rounded-2xl border-2 border-black'
@@ -13,8 +13,10 @@ export default function TokenArt({ type, tokenId, name, className, original, dis
     return <button type="button" className={style + ' block text-black bg-amber-100'}
       onClick={() => setAttempt(0)}>Retry image for {name}</button>
   }
-  return <img key={attempt} src={urls[attempt]} alt={name} width="240" height="240"
+  const image = <img key={attempt} src={urls[attempt]} alt={name} width="240" height="240"
     loading="lazy" decoding="async" referrerPolicy="no-referrer"
     className={className || style + ' object-contain bg-amber-100'}
     onError={() => setAttempt(attempt + 1)} />
+  return itemHref ? <a href={itemHref} target="_blank" rel="noopener noreferrer" aria-label={name+" on OpenSea"}
+    title={"View "+name+" on OpenSea"} className="block w-fit max-w-full mx-auto hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 rounded-2xl">{image}</a> : image
 }

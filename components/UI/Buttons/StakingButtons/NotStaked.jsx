@@ -1,5 +1,6 @@
 import { activeSigner } from "../../../../utils/activeSigner"
 import TokenArt from "./TokenArt";
+import { stakingItemUrl } from "../../../../utils/stakingLinks.mjs";
 import { ethers } from "ethers";
 import Image from "next/image";
 import { useMemo } from "react"
@@ -204,7 +205,7 @@ export default function NotStaked({ holding, tacoType, onRefresh }) {
         {
           displayNFT.map((item) => (
             <div key={tacoType + ':' + item.tokenId} className='bg-red-500 border-4 rounded-2xl border-black p-4'>
-              <TokenArt type={tacoType} tokenId={item.tokenId} name={item.name} />
+              <TokenArt type={tacoType} tokenId={item.tokenId} name={item.name} itemHref={stakingItemUrl(tacoType,item.tokenId)} />
               <h2 className='text-black text-[1.7rem] mt-4'>{item.name}</h2>
               <button onClick={() => { softStake(item.tokenId) }} className="py-2 mx-2 px-4 border-2 border-black text-black mt-4 bg-white rounded-full">
                 Soft Stake

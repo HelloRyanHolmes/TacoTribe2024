@@ -1,5 +1,6 @@
 import { activeSigner } from "../../../../utils/activeSigner"
 import TokenArt from "./TokenArt";
+import { stakingItemUrl } from "../../../../utils/stakingLinks.mjs";
 import Image from "next/image";
 import { useMemo } from "react"
 import { visibleHoldings } from "../../../../utils/readHoldings.mjs"
@@ -217,7 +218,7 @@ const SoftStake = ({ holding, tacoType, onRefresh }) => {
         {
           displayNFT.map((item) => (
             <div key={tacoType + ':' + item.tokenId} className='bg-yellow-400 border-4 rounded-2xl border-black p-4'>
-              <TokenArt type={tacoType} tokenId={item.tokenId} name={item.name} />
+              <TokenArt type={tacoType} tokenId={item.tokenId} name={item.name} itemHref={stakingItemUrl(tacoType,item.tokenId)} />
               <h2 className='text-black text-[1.7rem] mt-4'>{item.name}</h2>
               <h2 className='text-black text-lg'>{item.unclaimedAmount} $GUAC</h2>
               <button aria-label={"Claim for " + item.name} onClick={()=>{claim(item?.tokenId)}} className=' group cursor-pointer '>
