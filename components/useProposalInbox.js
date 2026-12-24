@@ -31,11 +31,16 @@ export default function useProposalInbox({market,owner,account,contributor,targe
   const retry=()=>refresh(n=>n+1)
 
   useEffect(()=>{
-    try{
-      const saved=JSON.parse(sessionStorage.getItem(key))
-      if(authorized(saved,identity,contributor))setAuth(saved)
-      else sessionStorage.removeItem(key)
-    }catch{}
+    function sync(){
+      try{
+        const saved=JSON.parse(sessionStorage.getItem(key))
+        if(authorized(saved,identity,contributor))setAuth(old=>old?.signature===saved.signature?old:saved)
+        else{sessionStorage.removeItem(key);setAuth(null)}
+      }catch{}
+    }
+    sync()
+    window.addEventListener("proposal-auth-refresh",sync)
+    return()=>window.removeEventListener("proposal-auth-refresh",sync)
   },[key,identity,contributor])
 
   useEffect(()=>{
@@ -122,6 +127,8 @@ export default function useProposalInbox({market,owner,account,contributor,targe
     try{sessionStorage.setItem(key,JSON.stringify(next))}catch{}
     setPending(null)
     setAuth(next)
+    window.dispatchEvent(new Event("proposal-auth-refresh"))
+    return next
   }
   async function ask(row){
     const signer=await activeSigner(account)
@@ -135,6 +142,12 @@ export default function useProposalInbox({market,owner,account,contributor,targe
     retry()
   }
   return {unlocked:!!auth,pending,rows,error,retry,unlock,archive,ask,custody,requireOpen,
+    assertManual:async item=>{
+      const session=authorized(auth,identity,contributor)?auth:await unlock()
+      const response=await fetch("/api/deposits",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({action:"manual",scope,auth:session,collection:item.collection,tokenId:item.id}),signal:AbortSignal.timeout(30000)})
+      const data=await response.json()
+      if(!response.ok||!data.allowed)throw Error(data.error||"Could not verify deposit reservations.")
+    },
     check:id=>request(scope,"check",{auth,id}),
     submit:async hash=>{await request(scope,"submit",{hash});retry()}}
 }

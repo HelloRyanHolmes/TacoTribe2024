@@ -8,6 +8,7 @@ import { polygonReads } from "../utils/polygonReads"
 import { contractAdds } from "../utils/contractAdds"
 
 const Manager = dynamic(() => import("./ListingManager"))
+const DepositPanel = dynamic(() => import("./DepositPanel"))
 
 export default function OwnerTools({market = false}) {
   const {address} = useAccount()
@@ -27,7 +28,11 @@ export default function OwnerTools({market = false}) {
   if (!address) return null
   if (owner === "failed") return <button type="button" onClick={() => setRetry(n=>n+1)}>Retry wallet permissions</button>
   const contributor = address.toLowerCase() === contributorAddress && owner !== contributorAddress
-  if (!owner || (owner !== address.toLowerCase() && !contributor)) return null
+  if (!owner) return null
+  if (owner !== address.toLowerCase() && !contributor) {
+    return chain?.id===137 && typeof window!=="undefined" && new URLSearchParams(window.location.search).get("recoverDeposit")==="1"
+      ? <DepositPanel account={address} market={market} /> : null
+  }
   if (chain?.id !== 137) return <p>Switch to Polygon to manage listings.</p>
   return <Manager key={target+address} account={address} market={market} contributor={contributor} owner={owner} />
 }

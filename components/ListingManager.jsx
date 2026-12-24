@@ -9,10 +9,12 @@ import marketABI from "../utils/newAbis/minimartabi"
 import { maxRaffles, inventory, nftABI, openSea, openSeaFields, parseListing, ownerTerms, planAction, same } from "../utils/listingActions.mjs"
 import Art from "./UI/CollectionArt"
 import { nftKey } from "../utils/gallery.mjs"
-import { createProposal, verifyProposal, contributorAddress } from "../utils/proposals.mjs"
+import { verifyProposal, contributorAddress } from "../utils/proposals.mjs"
 import ProposalStatus from "./ProposalStatus"
 import useProposalInbox from "./useProposalInbox"
 import WalletGallery from "./WalletGallery"
+import DepositPanel from "./DepositPanel"
+import { submitDeposit } from "../utils/depositClient"
 import { queueAnnouncement } from "../utils/announcementClient"
 import styles from "./ListingManager.module.css"
 
@@ -123,11 +125,13 @@ export default function ListingManager({account, market, contributor, owner}) {
     if(contributor){
       await checkDraft(item,signer.provider)
       if(!live.current)return
-      const fragment=await createProposal(signer,{item,market,target:destination,owner})
-      if(!live.current)return
-      await inbox.submit(fragment)
-      setSent(true)
+      await submitDeposit({market,owner,item,account,setMessage})
+      if(live.current)setSent(true)
       return
+    }
+    if(action==="create"){
+      setMessage("Checking deposit reservations. If needed, sign a free inbox access message first.")
+      await inbox.assertManual(item)
     }
     const {plan,target} = await prepare(action,item,signer.provider)
     if (JSON.stringify(plan) !== JSON.stringify(expected)) {
@@ -261,9 +265,10 @@ export default function ListingManager({account, market, contributor, owner}) {
   }}>
     <summary>{contributor?"Propose a listing / My proposals":incoming?"Review proposal":"Manage "+title}{contributor && !inbox.error && inbox.rows.some(row=>row.requested && !row.closed) && " (NFT requested)"}{!contributor && inbox.pending && (receivedCount?" ("+receivedCount+" received)":" (Pending proposals)")}</summary>
     <div className={styles.content}>
+      <DepositPanel account={account} market={market} />
       <p>Polygon · {contributor?"Contributor":"Owner"} wallet {account.slice(0,6)}…{account.slice(-4)}</p>
       {contributor && !review && <section>
-        <h3>My proposals</h3>
+        <h3>My legacy proposals</h3>
         {!inbox.unlocked ? <>
           <p>Sign a free message to see your {title} proposals for one hour. Wait for a signed owner request before sending any NFT.</p>
           <button disabled={busy} onClick={()=>run(inbox.unlock)}>View my proposals</button>
@@ -286,9 +291,9 @@ export default function ListingManager({account, market, contributor, owner}) {
         {inbox.error && <p role="alert">{inbox.error} <button onClick={inbox.retry}>Retry</button></p>}
         {!inbox.error && inbox.pending===null && <p>Checking for proposals...</p>}
         {!inbox.error && inbox.pending===false && <p>No pending proposals.</p>}
-        {!inbox.unlocked && inbox.pending && <>
+        {!inbox.unlocked && !inbox.error && <>
           <p>Sign a free message to read and archive proposals for one hour.</p>
-          <button disabled={busy} onClick={()=>run(inbox.unlock)}>Unlock inbox</button>
+          <button disabled={busy} onClick={()=>run(inbox.unlock)}>Unlock inbox / manual listing checks</button>
         </>}
         {inbox.unlocked && <>
           <p>Ownership updates every minute. Review the terms before confirming publication in your wallet.</p>
@@ -394,11 +399,11 @@ export default function ListingManager({account, market, contributor, owner}) {
         {review.action === "winner" && <p>This will finalize the raffle and award the NFT. This cannot be undone.</p>}
         {review.action === "delete" && <p>This permanently removes the empty raffle.</p>}
         {contributor && <>
-          <p>Sign the proposed terms for owner review. The owner can change the terms before publication. Signing does not transfer or list the NFT. The owner must hold the NFT before publishing.</p>
-          <p>Wait for a verified request in My proposals before sending.</p>
-          {sent && <p role="status">Sent to the owner inbox. Select Done, then view My proposals. Do not send until the owner requests this NFT.</p>}
+          <p>Sign immutable terms, then separately confirm the NFT transfer to the contract owner on Polygon. The recipient becomes the NFT owner; Mini Mart sale proceeds go to the current owner. Return requires the original recipient to sign another transfer. This does not publish the NFT yet.</p>
+          <p>Exact recipient: <code>{owner}</code>. Check this address in your wallet. Never send twice; use My NFT deposits to reconcile a submitted transaction.</p>
+          {sent && <p role="status">Deposit action submitted. Check confirmation and status in My NFT deposits.</p>}
         </>}
-        {(!contributor || !sent) && <button disabled={busy || pending} onClick={()=>run(confirm)}>{contributor?"Sign and submit":labels[review.plan.method]+" in wallet"}</button>}
+        {(!contributor || !sent) && <button disabled={busy || pending} onClick={()=>run(confirm)}>{contributor?"Sign terms & transfer NFT":labels[review.plan.method]+" in wallet"}</button>}
         <button disabled={busy || pending} onClick={()=>{setReview(null);setMessage("");setSent(false)}}>{contributor&&sent?"Done":"Cancel"}</button>
       </section>}
       <div role="status">{message || (busy && "Checking Polygon…")}</div>

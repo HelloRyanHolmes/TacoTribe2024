@@ -64,6 +64,9 @@ export async function POST(request){
     body=JSON.parse(text)
     if(!body || typeof body!=="object")throw Error()
   }catch{return reply({error:"Invalid request."},400)}
+  // Legacy records remain readable, requestable, publishable and archivable.
+  // Stale clients must reload for new proposals to avoid racing the custody ledger.
+  if (body.action==="submit") return reply({error:"Refresh the dApp to use the new NFT deposit workflow."},409)
   try{
     return reply(await inboxRequest(body,store))
   }catch(error){
