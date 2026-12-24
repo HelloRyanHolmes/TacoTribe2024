@@ -22,7 +22,8 @@ const iface = new ethers.utils.Interface([
   "function ownerOf(uint256) view returns (address)",
   "function name() view returns (string)",
   "function claim(uint256,uint256)",
-  "function claimAll(uint256,uint256[])"
+  "function claimAll(uint256,uint256[])",
+  "function enterGuacRaffle(uint256,uint256)"
 ])
 const labels = Object.fromEntries(Object.entries({
   "0x47faE0155F418F7355b1ca8e46589811C272a7a8":"Taco Tribe",
@@ -50,10 +51,11 @@ const tag = n => ethers.utils.hexValue(n)
 const finite = v => Number.isSafeInteger(v) && v >= 0
 
 // Only authoritative RPC values are used, never the browser's supplied pricing or metadata.
-export async function verifyListing(hash, rpc, activation, depth=32, claimActivation=0) {
+export async function verifyListing(hash, rpc, activation, depth=32, claimActivation=0, ticketActivation=0) {
   const marketEnabled=finite(activation)&&activation>0
   const claimsEnabled=finite(claimActivation)&&claimActivation>0
-  if (!isHash(hash) || (!marketEnabled&&!claimsEnabled) || !finite(depth) || depth < 12) return done("ignored")
+  const ticketsEnabled=finite(ticketActivation)&&ticketActivation>0
+  if (!isHash(hash) || (!marketEnabled&&!claimsEnabled&&!ticketsEnabled) || !finite(depth) || depth < 12) return done("ignored")
   const [chain,tx,receipt,headHex] = await Promise.all([
     rpc("eth_chainId",[]), rpc("eth_getTransactionByHash",[hash]),
     rpc("eth_getTransactionReceipt",[hash]), rpc("eth_blockNumber",[])
@@ -68,13 +70,15 @@ export async function verifyListing(hash, rpc, activation, depth=32, claimActiva
     if(!claimsEnabled||block<claimActivation)return done("ignored")
     return verifyClaim({hash,rpc,tx,receipt,block,head,depth})
   }
-  if (!marketEnabled||block < activation) return done("ignored")
   const market=same(tx.to,MARKET)
   if (!market && !same(tx.to,RAFFLE)) return done("ignored")
   const data=tx.input || tx.data
-  const methods=market?["setMinimartItem","buyMinimartItem"]:["setRaffleItem","declareWinner"]
+  const methods=market?["setMinimartItem","buyMinimartItem"]:["setRaffleItem","declareWinner","enterGuacRaffle"]
   const method=typeof data==="string" && methods.find(m=>data.toLowerCase().startsWith(iface.getSighash(m)))
   if (!method) return done("ignored")
+  if(method==="enterGuacRaffle"){
+    if(!ticketsEnabled||block<ticketActivation)return done("ignored")
+  }else if(!marketEnabled||block<activation)return done("ignored")
   if (typeof data!=="string" || data.length>8192 || !data.toLowerCase().startsWith(iface.getSighash(method))) return done("ignored")
   let a
   try{
@@ -84,6 +88,7 @@ export async function verifyListing(hash, rpc, activation, depth=32, claimActiva
   if (head-block+1<depth) return done("pending")
   const canonical=await rpc("eth_getBlockByNumber",[tag(block),false])
   if (!canonical || !same(canonical.hash,receipt.blockHash)) return done("pending")
+  if(method==="enterGuacRaffle")return verifyTickets({hash,rpc,tx,receipt,block,a})
   if (method==="declareWinner" || method==="buyMinimartItem") return verifyCompletion({hash,rpc,tx,receipt,block,market,method,a})
   const collection=str(a[market?0:1]).toLowerCase(), id=str(a[market?1:4]), cost=str(a[market?2:6])
   const total=market?null:str(a[5]), limit=market?null:str(a[2])
@@ -252,7 +257,98 @@ function claimEmbed(l){
   }]}
 }
 
+
+// The raffle currently emits no ticket event; require the canonical transaction,
+// exact GUAC payment, and matching pre/post prize and buyer ticket state.
+async function verifyTickets({hash,rpc,tx,receipt,block,a}){
+  if(a[0].gte(10)||a[1].isZero()||!ethers.utils.isAddress(tx.from))return done("ignored")
+  const slot=number(a[0]),count=a[1],buyer=tx.from.toLowerCase()
+  const read=async(name,at)=>{
+    const raw=await rpc("eth_call",[{to:RAFFLE,from:tx.from,data:iface.encodeFunctionData(name,[])},tag(at)])
+    return iface.decodeFunctionResult(name,raw)[0]
+  }
+  const [before,after,oldOwner,owner,full]=await Promise.all([
+    read("fetchActiveRaffles",block-1),read("fetchActiveRaffles",block),
+    read("owner",block-1),read("owner",block),
+    rpc("eth_getBlockByNumber",[tag(block),true])
+  ])
+  if(!full||!same(full.hash,receipt.blockHash)||!Array.isArray(full.transactions))return done("pending")
+  // Pin this exact transaction at its canonical block position. Other state-changing
+  // raffle calls in the same block make prize identity ambiguous: fail closed.
+  const index=number(tx.transactionIndex)
+  const canonicalTx=full.transactions[index]
+  if(number(receipt.transactionIndex)!==index||!canonicalTx||
+      !same(canonicalTx.hash,hash)||!same(canonicalTx.to,RAFFLE)||
+      !same(canonicalTx.from,buyer)||!same(canonicalTx.input||canonicalTx.data,tx.input||tx.data)||
+      number(canonicalTx.transactionIndex)!==index)return done("pending")
+  const others=full.transactions.filter(t=>same(t.to,RAFFLE)&&!same(t.hash,hash))
+  if(others.some(t=>{
+    const data=t.input||t.data
+    try{
+      const args=iface.decodeFunctionData("enterGuacRaffle",data)
+      return iface.encodeFunctionData("enterGuacRaffle",args).toLowerCase()!==data.toLowerCase()
+    }catch{return true}
+  }))return done("ignored")
+  const row=before[slot],next=after[slot]
+  if(!row||!next||same(row[0],ethers.constants.AddressZero)||
+      !same(oldOwner,owner)||same(owner,ethers.constants.AddressZero)||same(owner,buyer))return done("ignored")
+  const collection=str(row[0]).toLowerCase(),id=str(row[1])
+  const identity=r=>r&&same(r[0],collection)&&str(r[1])===id
+  if(!identity(next)||before.filter(identity).length!==1||after.filter(identity).length!==1||
+      [4,6,7].some(i=>str(row[i])!==str(next[i])))return done("ignored")
+  const sold=row[3],soldAfter=next[3],total=row[4],held=row[5],heldAfter=next[5],limit=row[6],unit=row[7]
+  if(unit.isZero()||total.isZero()||limit.isZero()||limit.gt(total)||
+      sold.add(count).gt(total)||held.add(count).gt(limit)||
+      soldAfter.lt(sold.add(count))||heldAfter.lt(held.add(count))||
+      soldAfter.gt(total)||heldAfter.gt(limit)||held.gt(sold)||heldAfter.gt(soldAfter)||
+      heldAfter.sub(held).gt(soldAfter.sub(sold)))return done("ignored")
+  const cost=count.mul(unit)
+  if(cost.gt(ethers.constants.MaxUint256))return done("ignored")
+  const payments=(receipt.logs||[]).filter(log=>same(log.address,GUAC)&&Array.isArray(log.topics)&&same(log.topics[0],transferTopic))
+  if(payments.length!==1)return done("ignored")
+  const p=payments[0]
+  try{
+    if(p.topics.length!==3||!same(p.topics[1],addressTopic(buyer))||
+        !same(p.topics[2],addressTopic(owner))||!/^0x[0-9a-f]{64}$/i.test(p.data)||
+        !ethers.BigNumber.from(p.data).eq(cost)||!validLog(p,receipt)||number(p.transactionIndex)!==index)return done("ignored")
+  }catch{return done("ignored")}
+  // Remaining means immediately after THIS purchase, never a later block value.
+  // With multiple direct entries, owner activity or unexplained state changes,
+  // the exact ordering may be unprovable. Omit that field rather than guess.
+  let remaining
+  const ownerActivity=full.transactions.some(t=>same(t.from,owner)&&!same(t.hash,hash))
+  if(!others.length&&!ownerActivity&&soldAfter.eq(sold.add(count))&&heldAfter.eq(held.add(count))){
+    try{
+      const [priorCode,postCode]=await Promise.all([
+        rpc("eth_getCode",[owner,tag(block-1)]),rpc("eth_getCode",[owner,tag(block)])
+      ])
+      if(priorCode==="0x"&&postCode==="0x")remaining=total.sub(soldAfter).toString()
+    }catch{/* remaining omitted without corroboration */}
+  }
+  const check=await rpc("eth_getBlockByNumber",[tag(block),false])
+  if(!check||!same(check.hash,receipt.blockHash))return done("pending")
+  return {status:"verified",listing:{kind:"tickets",hash:hash.toLowerCase(),contract:RAFFLE.toLowerCase(),
+    block,blockHash:receipt.blockHash.toLowerCase(),market:false,collection,id,
+    cost:cost.toString(),count:count.toString(),recipient:buyer,remaining,name:await collectionLabel(collection,block,rpc)}}
+}
+function ticketEmbed(l){
+  const wallet=l.recipient.slice(0,6)+"..."+l.recipient.slice(-4)
+  const [whole,fraction]=ethers.utils.formatEther(l.cost).split(".")
+  const amount=whole.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction==="0"?"":"."+fraction)
+  const fields=[
+    {name:"Prize",value:l.name+" #"+l.id,inline:false},
+    {name:"Buyer",value:wallet,inline:true},
+    {name:"Tickets purchased",value:l.count,inline:true},
+    {name:"Total spent",value:amount+" GUAC",inline:true}
+  ]
+  if(l.remaining!==undefined)fields.push({name:"Tickets remaining",value:l.remaining,inline:true})
+  fields.push({name:"Links",value:"[Enter the raffle]("+ORIGIN+"/raffle) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"})
+  return {allowed_mentions:{parse:[]},embeds:[{title:"Raffle tickets purchased!",url:ORIGIN+"/raffle",color:0xfacc14,fields,
+    image:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+l.id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
+}
+
 export function announcement(listing) {
+  if(listing.kind==="tickets")return ticketEmbed(listing)
   if(listing.kind==="claim")return claimEmbed(listing)
   const {market,collection,id,cost,total,limit,hash}=listing
   const url=ORIGIN+(market?"/minimart":"/raffle")

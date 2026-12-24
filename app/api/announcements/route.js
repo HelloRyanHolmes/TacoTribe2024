@@ -40,7 +40,8 @@ export async function POST(request){
   const cutoff=value=>/^[1-9][0-9]{0,14}$/.test(value||"")?Number(value):0
   const marketActivation=storeWebhook?cutoff(process.env.ANNOUNCEMENT_START_BLOCK):0
   const claimsActivation=claimsWebhook?cutoff(process.env.ANNOUNCEMENT_CLAIMS_START_BLOCK):0
-  if (!process.env.ANNOUNCEMENT_POLYGON_RPC || (!marketActivation&&!claimsActivation)) return reply("disabled")
+  const ticketActivation=storeWebhook?cutoff(process.env.ANNOUNCEMENT_TICKETS_START_BLOCK):0
+  if (!process.env.ANNOUNCEMENT_POLYGON_RPC || (!marketActivation&&!claimsActivation&&!ticketActivation)) return reply("disabled")
   // Same-origin browser defense, not authentication: any submitted hash is independently
   // verified on chain. Limit volume with production WAF; no client authority or secret.
   if (request.headers.get("origin")!==ORIGIN || (request.headers.get("sec-fetch-site") && request.headers.get("sec-fetch-site")!=="same-origin")) return reply("ignored",403)
@@ -63,7 +64,7 @@ export async function POST(request){
   }catch{return reply("ignored",400)}
   try{
     const status=await guard(hash,async()=>{
-      const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation)
+      const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation,ticketActivation)
       if (result.status!=="verified") return result.status
       const webhook=result.listing.kind==="claim"?claimsWebhook:storeWebhook
       const dispatch=await dispatchListing(result.listing,store,payload=>sendDiscord(webhook,payload))
