@@ -54,7 +54,7 @@ export default function Stake() {
       {isConnected && isClient && <>
         <StakeSwitcher changeButton={changeButton} button={stakeButton} />
 
-        <main className=" w-screen  flex flex-col items-center justify-center">
+        <main className="w-full min-w-0 flex flex-col items-center justify-center">
 
           <StakeTemplate tacoType={stakeButton} />
 

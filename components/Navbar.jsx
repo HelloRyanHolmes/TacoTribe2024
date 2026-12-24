@@ -80,26 +80,6 @@ export default function Navbar() {
         setIsClient(true)
       }, [])
 
-      const link = [
-        
-        {
-            path: '/',
-            link: 'https://opensea.io/collection/tacotribenfts'
-        },
-        {
-            path: '/pixelTaco',
-            link: 'https://opensea.io/collection/pixeltacotribe'
-        },
-        {
-            path: '/doodled',
-            link: 'https://opensea.io/collection/doodledtacos'
-        }, 
-        {
-            path: '/pixelDood',
-            link: 'https://opensea.io/collection/pixeldoodledtacos'
-        }
-      ]
-
     return (<>
         {openNav && <div onClick={event => { if (event.target.closest("a")) setOpenNav(false) }} className="phone-menu bg-yellow-400"><nav aria-label="Site navigation">
             <NavButton upImage={homeBtnUp} downImage={homeBtnDown} link={'https://www.nft.tacotribe.shop'} />
@@ -135,9 +115,9 @@ export default function Navbar() {
                 <NavButton upImage={minimartBtnUp} downImage={minimartBtnDown} selected={params == "/minimart" ? true : false} link={"/minimart"} />
             </div>
             <div suppressHydrationWarning={true} className='wallet-row flex flex-row gap-2 items-center'>
-                {params !== "/raffle" && params !== "/sauce" && params !== "/minimart" && <a href={(link.find((item)=>item.path == params))?.link} target="_blank" className="bg-white rounded-full p-[1px] max-[1200px]:hidden text-2xl">
-                        <SiOpensea className="text-blue-400 text-3xl hover:scale-[1.10] duration-200 " />
-                      </a>}
+                <a href="https://opensea.io/collection/tacotribenfts" target="_blank" rel="noopener noreferrer" aria-label="Taco Tribe on OpenSea" className="bg-white rounded-full p-[1px] shrink-0 text-2xl">
+                        <SiOpensea className="text-blue-400 text-2xl min-[1200px]:text-3xl hover:scale-[1.10] duration-200" />
+                      </a>
                 <WalletConnectButton />
                 {isClient && isConnected ? <GuacBalance /> : <></>}
             </div>

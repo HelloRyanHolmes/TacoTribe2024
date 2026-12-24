@@ -1,4 +1,5 @@
 import Art from "../../components/UI/CollectionArt"
+import useCollectionName from "../../components/UI/useCollectionName"
 import {useEffect, useState} from "react"
 import Image from "next/image"
 import {ethers} from "ethers"
@@ -11,6 +12,23 @@ import styles from "../../components/RaffleBoard.module.css"
 import RaffleFetcher, { TicketStats } from "../../components/UI/Raffle/raffleFetcher"
 import PastWinners from "../../components/UI/Raffle/pastwinners"
 const banner="/fast/v1/ui/taco-raffle.webp"
+
+function PrizeTile({row,selected,onSelect}) {
+  const id=String(row[1])
+  const label=useCollectionName(row[0]) || "NFT"
+  const name=label+" #"+id
+  const soldOut=ethers.BigNumber.from(row[3]).gte(row[4])
+  return <div className={styles.card}>
+    <div className={styles.tile}>
+      <Art address={row[0]} tokenId={id} name={name} className={styles.preview}/>
+      <button type="button" aria-pressed={selected}
+        aria-label={name+(soldOut?" - Sold out":"")} title={name} onClick={onSelect}>
+        <span className={styles.prizeLabel}>{label}<br/>#{id}{soldOut?" - Sold out":""}</span>
+      </button>
+    </div>
+    <TicketStats data={row}/>
+  </div>
+}
 
 export default function Listings({address}) {
   const [active,setActive] = useState(null)
@@ -48,21 +66,7 @@ export default function Listings({address}) {
           <div className={styles.gallery} role="group" aria-label="Raffle prizes"
             style={{"--wide":columns, "--wide-rows":Math.ceil(count/columns),
                     "--phone":phoneColumns, "--phone-rows":Math.ceil(count/phoneColumns)}}>
-            {active.map(({row,index},i)=>{
-              const id=String(row[1])
-              const soldOut=ethers.BigNumber.from(row[3]).gte(row[4])
-              return <div key={index+":"+row[0]+":"+id} className={styles.card}>
-                <div className={styles.tile}>
-                  <Art address={row[0]} tokenId={id} id={id} alt="" name={"Prize #"+id} className={styles.preview}/>
-                  <button type="button" aria-pressed={selected===i}
-                    aria-label={"Raffle "+(i+1)+" · NFT #"+id+(soldOut?" · Sold out":"")}
-                    onClick={()=>select(i)}>
-                    <span>{soldOut?"Sold out":"#"+id}</span>
-                  </button>
-                </div>
-                <TicketStats data={row}/>
-              </div>
-            })}
+            {active.map(({row,index},i)=><PrizeTile key={index+":"+row[0]+":"+row[1]} row={row} selected={selected===i} onSelect={()=>select(i)}/>)}
           </div>
         </> : <h2>{count ? "Active raffle" : "Raffles"}</h2>}
         {active === null && <p>Loading raffles…</p>}

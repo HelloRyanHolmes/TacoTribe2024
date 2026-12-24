@@ -227,3 +227,5 @@
   .selection .buy{font-size:13px}
   .active{padding:4px;gap:4px}
 }
+
+.tile>button .prizeLabel{white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding:3px 5px;text-overflow:clip;max-width:100%}

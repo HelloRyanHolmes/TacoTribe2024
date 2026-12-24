@@ -69,3 +69,32 @@ test('inline JSON and SVG and unavailable metadata', async () => {
   assert.equal(result.type, 'image/svg+xml')
   await assert.rejects(resolveArt(address,'1',async()=>abi('data:application/json,%7B%7D')))
 })
+
+test('recovers an unavailable public NFT image from an exact matching marketplace item', async () => {
+  const item = 'https://opensea.io/item/polygon/' + address + '/2043'
+  const image = 'https://i2c.seadn.io/polygon/' + address + '/asset.png'
+  const product = {"@type":"Product",sku:"2043",url:item,image}
+  const result = await resolveArt(address,'2043', async (url, limit, signal, body) => {
+    if (body) return abi('ipfs://' + cid + '/2043.json')
+    if (url === item) return {bytes:Buffer.from('<script type="application/ld+json">'+JSON.stringify(product)+'</script>')}
+    if (url === image) return {bytes:png}
+    throw Error('Original unavailable')
+  })
+  assert.equal(result.type,'image/png')
+})
+test('marketplace fallback rejects another token and a non-marketplace image', async () => {
+  const item = 'https://opensea.io/item/polygon/' + address + '/2043'
+  for (const product of [
+    {"@type":"Product",sku:"2044",url:item,image:'https://i2c.seadn.io/polygon/'+address+'/asset.png'},
+    {"@type":"Product",sku:"2043",url:item,image:'https://example.org/asset.png'},
+  ]) {
+    const requests=[]
+    await assert.rejects(resolveArt(address,'2043', async (url, limit, signal, body)=>{
+      requests.push(url)
+      if(body) return abi('ipfs://' + cid + '/2043.json')
+      if(url===item) return {bytes:Buffer.from('<script type="application/ld+json">'+JSON.stringify(product)+'</script>')}
+      throw Error('Original unavailable')
+    }))
+    assert.ok(!requests.includes(product.image))
+  }
+})

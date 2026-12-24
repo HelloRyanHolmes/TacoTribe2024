@@ -4,7 +4,7 @@ import { BlockList, isIP } from 'node:net'
 import { utils } from 'ethers'
 
 const providers = ['https://polygon-bor-rpc.publicnode.com', 'https://polygon.drpc.org']
-const gateways = ['https://ipfs.filebase.io/ipfs/', 'https://ipfs.io/ipfs/']
+const gateways = ['https://ipfs.filebase.io/ipfs/', 'https://ipfs.io/ipfs/', 'https://gateway.lighthouse.storage/ipfs/']
 const blocked = new BlockList()
 for (const prefix of ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8',
   '169.254.0.0/16', '172.16.0.0/12', '192.0.0.0/24', '192.0.2.0/24',
@@ -74,7 +74,7 @@ export function locations(uri, base) {
     original = publicURL(u).href
     const subdomain = u.hostname.match(/^([a-z0-9]+)\.ipfs\./)
     if (subdomain) path = subdomain[1] + u.pathname + u.search
-    else if (u.pathname.startsWith('/ipfs/')) path = u.pathname.slice(6) + u.search
+    else if (u.pathname.startsWith('/ipfs/')) path = u.pathname.slice(6).replace(/^(?:%20|\s)+/i, '') + u.search
   }
   if (!path) return [original]
   if (!/^[a-z0-9]{32,120}(?:[/?]|$)/i.test(path)) throw new Error('Invalid IPFS path')
@@ -112,11 +112,11 @@ async function first(items, action) {
 const metadataLimit = 2 * 1024 * 1024
 const imageLimit = 16 * 1024 * 1024
 
-export async function resolveArt(address, id, get = download) {
+async function resolveChainArt(address, id, get) {
   if (!validToken(address, id)) throw new Error('Invalid token')
   const hex = BigInt(id).toString(16).padStart(64, '0')
   const expand = str => str.replace(/\{id\}|%7Bid%7D/gi, hex)
-  const until = Date.now() + 23500
+  const until = Date.now() + 15000
   const timer = ms => {
     const left = until - Date.now()
     if (left <= 0) throw new Error('Timed out')
@@ -151,4 +151,29 @@ export async function resolveArt(address, id, get = download) {
     if (!type) throw new Error('Not an image')
     return { bytes, type }
   })
+}
+
+/** Public marketplace cache fallback. Verify exact item identity and image host before downloading. */
+async function resolveMarketplaceArt(address, id, get) {
+  const item = 'https://opensea.io/item/polygon/' + address.toLowerCase() + '/' + id
+  const { bytes } = await get(item, 2 * metadataLimit, AbortSignal.timeout(4500))
+  const html = bytes.toString()
+  for (const tag of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    let product
+    try { product = JSON.parse(tag[1]) } catch { continue }
+    if (product?.['@type'] !== 'Product' || String(product.sku) !== id ||
+        String(product.url).toLowerCase().replace(/\/$/, '') !== item) continue
+    const url = typeof product.image === 'string' ? publicURL(product.image) : null
+    if (!url || !/(^|\.)seadn\.io$/i.test(url.hostname) ||
+        !url.pathname.toLowerCase().startsWith('/polygon/' + address.toLowerCase() + '/')) continue
+    const { bytes: image } = await get(url.href, imageLimit, AbortSignal.timeout(7000))
+    const type = imageType(image)
+    if (type) return { bytes: image, type }
+  }
+  throw new Error('No verified marketplace artwork available')
+}
+export async function resolveArt(address, id, get = download) {
+  if (!validToken(address,id)) throw new Error('Invalid token')
+  try { return await resolveChainArt(address,id,get) }
+  catch { return resolveMarketplaceArt(address,id,get) }
 }
