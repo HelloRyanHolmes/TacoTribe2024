@@ -243,16 +243,15 @@ function claimEmbed(l){
   const one=l.count===1
   const [whole,fraction]=ethers.utils.formatEther(l.amount).split(".")
   const amount=whole.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction==="0"?"":"."+fraction)
+  const description=l.name+(one?" #"+l.id:"")+" | Wallet "+wallet+"\n"+
+    "[Stake your Tacos and claim your GUAC]("+ORIGIN+"/stake) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"
   return {allowed_mentions:{parse:[]},embeds:[{
-    title:"GUAC claimed!",url:ORIGIN+"/stake",color:0x66bb55,
+    title:"GUAC claimed!",url:ORIGIN+"/stake",color:0x66bb55,description,
     fields:[
-      {name:"GUAC received",value:amount+" GUAC",inline:false},
-      {name:"Collection",value:l.name+(one?" #"+l.id:""),inline:true},
-      {name:"NFTs included",value:String(l.count),inline:true},
-      {name:"Wallet",value:wallet,inline:false},
-      {name:"Links",value:"[Stake your Tacos and claim your GUAC]("+ORIGIN+"/stake) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"}
+      {name:"GUAC received",value:amount+" GUAC",inline:true},
+      {name:"NFTs included",value:String(l.count),inline:true}
     ],
-    image:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+(one?l.id:l.representativeId)},
+    thumbnail:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+(one?l.id:l.representativeId)},
     footer:{text:"Taco Tribe - confirmed on Polygon"}
   }]}
 }

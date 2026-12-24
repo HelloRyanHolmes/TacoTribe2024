@@ -33,13 +33,16 @@ for(const [kind,expect] of Object.entries(examples)){
    assert.deepEqual(embed.allowed_mentions,{parse:[]})
    const p=embed.embeds[0]
    assert.equal(p.title,"GUAC claimed!")
-   assert.equal(p.fields[0].value,expect.display)
-   assert.equal(p.fields[2].value,String(expect.count))
-   assert.equal(p.fields[3].value,expect.wallet)
+   assert.deepEqual(p.fields,[
+     {name:"GUAC received",value:expect.display,inline:true},
+     {name:"NFTs included",value:String(expect.count),inline:true}
+   ])
+   assert.ok(p.description.includes("GUAC vs Sour Cream"+(kind==="single"?" #2":"")+" | Wallet "+expect.wallet))
    assert.ok(!JSON.stringify(embed).includes(expect.full))
-   assert.ok(p.fields[4].value.includes("[Stake your Tacos and claim your GUAC](https://dapps.tacotribe.shop/stake)"))
-   assert.ok(p.fields[4].value.includes(hash))
-   assert.equal(p.image.url,kind==="single"?"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/2":"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/94")
+   assert.ok(p.description.includes("[Stake your Tacos and claim your GUAC](https://dapps.tacotribe.shop/stake)"))
+   assert.ok(p.description.includes(hash))
+   assert.equal(p.image,undefined)
+   assert.equal(p.thumbnail.url,kind==="single"?"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/2":"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/94")
    assert.equal((await verifyListing(hash,rpc,block-1,32,productionCutoff)).status,"ignored")
    assert.equal((await verifyListing(hash,rpc,block-1,32,0)).status,"ignored")
    assert.equal((await verifyListing(hash,rpc,productionCutoff,32,block-1)).status,"verified")
