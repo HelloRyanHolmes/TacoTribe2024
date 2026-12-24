@@ -23,12 +23,12 @@ const error = "/art/ui/oops.png"
 
 
 
-const SoftStake = ({ holding, tacoType }) => {
+const SoftStake = ({ holding, tacoType, onRefresh }) => {
   const { address, isConnected } = useAccount();
   const displayNFT = useMemo(() => visibleHoldings(holding, tacoType, 1), [holding, tacoType])
 
   const add = contractAdds.staking;
-  const { setLoader, refreshGuac } = useGlobalContext();
+  const { setLoader } = useGlobalContext();
 
   async function stakingSetup() {
     try {
@@ -81,7 +81,8 @@ const SoftStake = ({ holding, tacoType }) => {
           image: "-mb-5",
           confirmButton: "w-40 text-black"
         }
-      }).then((res)=>{window.location.reload()});
+      });
+      onRefresh();
     }
     catch (err) {
       setLoader(false);
@@ -118,7 +119,8 @@ const SoftStake = ({ holding, tacoType }) => {
           image: "-mb-5",
           confirmButton: "w-40 text-black"
         }
-      }).then((res)=>{window.location.reload()});
+      });
+      onRefresh();
     }
     catch (err) {
       setLoader(false);

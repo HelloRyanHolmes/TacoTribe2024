@@ -16,10 +16,10 @@ import { useAccount } from "wagmi";
 const error = "/art/ui/oops.png"
 
 
-export default function NotStaked({ holding, tacoType }) {
+export default function NotStaked({ holding, tacoType, onRefresh }) {
   const { address, isConnected } = useAccount();
 
-  const { setLoader, refreshGuac } = useGlobalContext();
+  const { setLoader } = useGlobalContext();
 
 
   const displayNFT = useMemo(() => visibleHoldings(holding, tacoType, 0), [holding, tacoType])
@@ -75,7 +75,8 @@ export default function NotStaked({ holding, tacoType }) {
           image: "-mb-5",
           confirmButton: "w-40 text-black"
         }
-      }).then((res)=>{window.location.reload()});
+      });
+      onRefresh();
     }
     catch (err) {
     setLoader(false);
@@ -141,7 +142,8 @@ export default function NotStaked({ holding, tacoType }) {
           image: "-mb-5",
           confirmButton: "w-40 text-black"
         }
-      }).then((res)=>{window.location.reload()});
+      });
+      onRefresh();
     }
     catch (err) {
     setLoader(false);

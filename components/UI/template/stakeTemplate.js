@@ -3,6 +3,7 @@ import CollectionPortrait from "../Staking/CollectionPortrait";
 
 import { ethers } from "ethers";
 import { useEffect, useState } from "react";
+import { useGlobalContext } from "../../../context/MainContext";
 
 
 import { contractAdds } from "../../../utils/contractAdds";
@@ -19,8 +20,14 @@ import { readHoldings } from "../../../utils/readHoldings.mjs"
 
 export default function StakeTemplate({ tacoType }) {
   const { address } = useAccount()
+  const { refreshGuac } = useGlobalContext()
   const [holdings, setHoldings] = useState(null)
   const [retry, setRetry] = useState(0)
+  const refreshHoldings = () => {
+    setHoldings(null)
+    setRetry(value => value + 1)
+    refreshGuac()
+  }
   const current = holdings?.address === address && holdings?.type === tacoType ? holdings : null
   const holdingValue = current?.items || []
   const loading = !current
@@ -80,8 +87,8 @@ export default function StakeTemplate({ tacoType }) {
               setHoldings(null)
               setRetry(value => value + 1)
             }}>Could not load holdings. Try again</button> : !loading ? <>
-              {(nftType==0) &&<NotStaked holding = {holdingValue} tacoType = {tacoType}/>}
-              {(nftType==1) && <SoftStake holding = {holdingValue} tacoType = {tacoType}/>}
+              {(nftType==0) &&<NotStaked holding={holdingValue} tacoType={tacoType} onRefresh={refreshHoldings}/>}
+              {(nftType==1) && <SoftStake holding={holdingValue} tacoType={tacoType} onRefresh={refreshHoldings}/>}
               {/* {(nftType==2)&& <HardStake tacoType = {tacoType}/>} */}
             </> : 
             <RiLoader5Fill className="animate-spin text-5xl text-black"/>
