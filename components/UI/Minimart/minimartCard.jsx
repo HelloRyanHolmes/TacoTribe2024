@@ -12,7 +12,7 @@ export default function MinimartCard({ id, name, img, cost, stateChangeFunction 
 
     return (
         <>
-            <div className="flex flex-col items-center justify-center relative shadow-xl border-4 bg-gradient-to-b from-[#fa9292] to-[#f6c461] border-black rounded-xl p-4 w-[310px]">
+            <div className="portal-market-card flex flex-col items-center justify-center relative shadow-xl border-4 bg-gradient-to-b from-[#fa9292] to-[#f6c461] border-black rounded-xl p-4 w-[310px]">
                 <div className="text-center">
                     <div className="border-4 border-black rounded-3xl w-full aspect-square overflow-hidden transition-transform transform hover:-rotate-3 ease-in-out duration-300">
                         <Image src={img} className=" object-cover h-full w-full bg-white" width={241} height={241} alt={"HEjhdsvcw"} />

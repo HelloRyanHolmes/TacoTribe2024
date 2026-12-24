@@ -59,7 +59,7 @@ export default function StakeTemplate({ tacoType }) {
 
   return (
     <div className="w-full">
-      <div className="w-[95%] md:w-[700px] mx-auto bg-yellow-400 mb-10 overflow-hidden items-center justify-center grid grid-cols-2 max-md:grid-flow-row max-md:grid-cols-1 gap-x-5 p-5 rounded-[32px]">
+      <div className="portal-stake-summary w-[95%] md:w-[700px] mx-auto bg-yellow-400 mb-10 overflow-hidden items-center justify-center grid grid-cols-2 max-md:grid-flow-row max-md:grid-cols-1 gap-x-5 p-5 rounded-[32px]">
         <CollectionPortrait type={tacoType} name={nameArr[tacoType]} />
         <div className="flex flex-col max-md:text-center max-md:items-center gap-2 h-fit w-full md:w-[80%] mx-auto my-auto">
           <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >{nameArr[tacoType]}</h2></div>
@@ -87,7 +87,7 @@ export default function StakeTemplate({ tacoType }) {
         {/* <button onClick={()=>{setNftType(2)}} className={`rounded-full py-2 ${nftType == 2 && "bg-yellow-400 border-2 border-black"} px-10 text-black hover:scale-105 transition-all duration-300 ease-out`}>Hard Staked</button> */}
       </div>
 
-      <div className="border-2 border-white bg-white mx-auto w-full py-5 flex gap-5 px-2 md:px-5 items-center justify-center text-center">
+      <div className="portal-stake-holdings border-2 border-white bg-white mx-auto w-full py-5 flex gap-5 px-2 md:px-5 items-center justify-center text-center">
         <div className="flex w-full min-w-0 flex-row flex-wrap gap-4 items-center justify-center">
 
             {current?.error ? <button className="text-black" onClick={() => {

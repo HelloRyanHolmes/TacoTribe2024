@@ -29,3 +29,34 @@
 
 .received{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:6px 12px;border:2px solid #315e23;background:#e4f8be;color:#254618;border-radius:12px}
 .received button{margin:4px 0 7px}
+
+
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel {
+  color: #fff0d0;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .content {
+  background: #30253d;
+  border-color: #a98a51;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel :is(input,textarea) {
+  background: #42334e;
+  color: #fff0d0;
+  border-color: #a98a51;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel input:disabled {
+  background: #241831;
+  color: #dfcba8;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel :is(input,textarea)::placeholder {
+  color: #dfcba8;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel a {
+  color: #ffda39;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel :is(section,article) {
+  border-color: #a98a51;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .tiles>div {
+  background: #42334e;
+  border-color: #a98a51;
+}

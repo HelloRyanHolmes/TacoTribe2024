@@ -229,3 +229,55 @@
 }
 
 .tile>button .prizeLabel{white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding:3px 5px;text-overflow:clip;max-width:100%}
+
+
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .board {
+  --ink: #fff0d0;
+  --card: #30253d;
+  --soft: #282033;
+  --accent: #ffda39;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) :is(.active,.history) {
+  border-color: #a98a51;
+  box-shadow: 0 5px #120b1a;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .info dl {
+  background: #42334e;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .info dl div+div {
+  border-top-color: #ffffff25;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) :is(.buy,.retry) {
+  background: #ffda39;
+  color: #241831;
+  border-color: #241831;
+  box-shadow: 0 3px #120b1a;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .order {
+  color: #fff0d0;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .order .stats {
+  color: #fff0d0;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .order > div button {
+  background: #42334e;
+  border-color: #a98a51;
+  color: #fff0d0;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .tile>button {
+  border-color: #a98a51;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .tile>button[aria-pressed=true] {
+  box-shadow: 0 0 0 2px #241831,0 0 0 4px #ffda39;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .tile>button[aria-pressed=true]::before {
+  color: #241831;
+  background: #ffda39;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .tile>button[aria-pressed=true] span {
+  color: #241831;
+  background: #ffda39;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .order [role="alert"] {
+  color: #ffc0ba;
+}

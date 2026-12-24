@@ -18,3 +18,26 @@
 .switch small{display:block;font:700 12px/1.25 monospace}
 .switch:hover{filter:brightness(1.06)}
 @media(max-width:600px){.switch{font-size:13px;padding:4px}.switch small{font-size:11px}}
+
+
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel {
+  color: #fff0d0;
+  background: #30253d;
+  border-color: #a98a51;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel button {
+  background: #42334e;
+  color: #fff0d0;
+  border-color: #a98a51;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel button:hover {
+  background: #574465;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel button.primary {
+  background: #ffda39;
+  color: #241831;
+  border-color: #241831;
+}
+:global(body:has(.portal-theme-toggle[data-theme="dark"])) .panel [role=status] {
+  color: #ffc0ba;
+}

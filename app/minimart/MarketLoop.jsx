@@ -15,6 +15,6 @@ export default function MarketLoop() {
   }, [])
 
   return active && <video aria-hidden="true" muted playsInline loop autoPlay
-    className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover"
+    className="portal-background-video pointer-events-none fixed inset-0 z-0 h-full w-full object-cover"
     poster="/fast/v1/market.webp" src="/fast/v1/market.mp4" />
 }

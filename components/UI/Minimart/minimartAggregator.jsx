@@ -219,7 +219,7 @@ export default function MinimartAggregator() {
           {displayNFT.map((item) => (
             <div key={item.contractAdd + ":" + item.tokenId + ":" + item.i} className="mx-auto max-w-full">
               <div className="p-1.5 w-fit mx-auto rounded-3xl shadow-xl shadow-black/30 bg-white relative z-[1]"><CollectionArt address={item.contractAdd} tokenId={item.tokenId} name={item.name} className="shadow-md bg-white shadow-black/30 w-52 h-52 mx-auto rounded-2xl relative z-[2] border-2 border-black" /></div>
-              <div className="bg-gradient-to-b from-[#fa9292] to-[#f6c461] w-60 max-w-full px-5 -mt-24 shadow-2xl shadow-black/60 pt-28 border-2 border-black rounded-2xl">
+              <div className="portal-market-card bg-gradient-to-b from-[#fa9292] to-[#f6c461] w-60 max-w-full px-5 -mt-24 shadow-2xl shadow-black/60 pt-28 border-2 border-black rounded-2xl">
                 <h1 className="text-black text-xl rounded-t-xl bg-white w-fit max-w-full px-3 mx-auto border-2 border-black border-b-0">{item.name}</h1>
                 <h1 className="text-black bg-yellow-400 border-[2px] py-2 rounded-2xl border-black">{item.price} $GUAC</h1>
                 {address.toLowerCase() === item.owner.toLowerCase() ? <button disabled={loading} onClick={() => { unList(item.i) }} className={`bg-red-500 py-2 text-2xl px-5 my-3 duration-300 rounded-2xl border-2 border-black hover:bg-red-600`}>{!loading? "Unlist":

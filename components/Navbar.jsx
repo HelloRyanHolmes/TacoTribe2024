@@ -51,6 +51,7 @@ import NavButton from './UI/Buttons/navButton'
 import { WalletConnectButton } from "./UI/Buttons/walletConnectButton"
 import GuacBalance from "./UI/Labels/guacBalance"
 import { SiOpensea } from 'react-icons/si'
+import PortalThemeToggle from './PortalThemeToggle'
 // const GuacBalance = dynamic(() => import("./UI/Labels/guacBalance"), { ssr: false });
 
 export default function Navbar() {
@@ -115,6 +116,7 @@ export default function Navbar() {
                 <NavButton upImage={minimartBtnUp} downImage={minimartBtnDown} selected={params == "/minimart" ? true : false} link={"/minimart"} />
             </div>
             <div suppressHydrationWarning={true} className='wallet-row flex flex-row gap-2 items-center'>
+                <PortalThemeToggle />
                 <a href="https://opensea.io/collection/tacotribenfts" target="_blank" rel="noopener noreferrer" aria-label="Taco Tribe on OpenSea" className="bg-white rounded-full p-[1px] shrink-0 text-2xl">
                         <SiOpensea className="text-blue-400 text-2xl min-[1200px]:text-3xl hover:scale-[1.10] duration-200" />
                       </a>

@@ -158,3 +158,176 @@ body:has(.phone-menu), body:has(.quantity-dialog[open]) { overflow: hidden; }
   .raffle-listings, .stake-content { scroll-padding-top: 5rem; }
   html { scroll-padding-top: 5rem; }
 }
+
+/* Community utility appearance. The toggle exists only in stake, raffle, minimart.
+   Theme matching follows rendered route state, so no persistent body class can leak into mints. */
+.portal-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: .3rem .6rem;
+  border: 2px solid #241831;
+  border-radius: 15px;
+  background: #ffda39;
+  color: #241831;
+  box-shadow: 0 3px #241831;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.portal-theme-toggle:hover { background: #fff09a; }
+.portal-theme-toggle:focus-visible { outline: 3px solid #1453cd; outline-offset: 3px; }
+.portal-theme-toggle svg { flex-shrink: 0; }
+@media (max-width: 1399px) {
+  .portal-theme-label { display: none; }
+  .portal-theme-toggle { padding: .3rem; }
+}
+/* The active collection is evident in both themes without changing tab dimensions. */
+.stake-collections button[aria-pressed="true"] {
+  background: #fff3bf;
+  box-shadow: 0 0 0 2px #9a6518;
+}
+/* At narrow phone widths keep the wallet and network affordances reachable. */
+@media (max-width: 480px) {
+  .dapp-header:has(.portal-theme-toggle) .wallet-row { gap: 3px; justify-content: flex-end; flex-wrap: wrap; }
+  .dapp-header:has(.portal-theme-toggle) .wallet-pair { gap: 2px; }
+  .dapp-header:has(.portal-theme-toggle) .guac-pill { max-width: 28vw; padding-inline: 4px; }
+  .dapp-header:has(.portal-theme-toggle) .wallet-row > a { flex: 0 0 auto; }
+}
+
+body:has(.portal-theme-toggle[data-theme="dark"]) {
+  --portal-bg: #21182d;
+  --portal-panel: #30253d;
+  --portal-raised: #42334e;
+  --portal-ink: #fff0d0;
+  --portal-muted: #dfcba8;
+  --portal-gold: #ffda39;
+  --portal-line: #a98a51;
+  --portal-lime: #c4ef82;
+  background: var(--portal-bg);
+  color: var(--portal-ink);
+  color-scheme: dark;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .dapp-header {
+  background: rgb(33 24 45 / .96);
+  border-bottom: 2px solid var(--portal-line);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-theme-toggle {
+  background: var(--portal-panel);
+  color: var(--portal-gold);
+  border-color: var(--portal-gold);
+  box-shadow: 0 2px #120b1a;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-theme-toggle:hover { background: var(--portal-raised); }
+body:has(.portal-theme-toggle[data-theme="dark"]) :is(button,a,input,textarea,summary):focus-visible {
+  outline: 3px solid var(--portal-gold);
+  outline-offset: 4px;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .phone-menu {
+  background: var(--portal-bg);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-background,
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-background-video {
+  filter: brightness(.53) saturate(.85);
+}
+/* Foreground banners, NFT art and pictured controls are deliberately not filtered. */
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-content {
+  background: var(--portal-bg);
+  color: var(--portal-ink);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-content .text-black,
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-collections button,
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content .text-black {
+  color: var(--portal-ink);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-collections button[aria-pressed="true"] {
+  background: var(--portal-raised);
+  box-shadow: 0 0 0 2px var(--portal-gold);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-stake-summary {
+  background: var(--portal-panel);
+  border: 2px solid var(--portal-line);
+  box-shadow: 0 4px #120b1a;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-stake-summary div.bg-white {
+  background: var(--portal-raised);
+  color: var(--portal-ink);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) :is(.stake-content .text-lime-900,.stake-content .text-lime-600) {
+  color: var(--portal-lime);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-tabs {
+  background: var(--portal-panel);
+  border: 1px solid var(--portal-line);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-tabs button.bg-yellow-400 {
+  background: var(--portal-gold);
+  color: #241831;
+  border-color: #241831;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-stake-holdings {
+  background: var(--portal-bg);
+  border-color: transparent;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-cards > div,
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-market-card {
+  background: var(--portal-panel);
+  border-color: var(--portal-line);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-cards > div.bg-red-500 {
+  border-color: #e17772;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .portal-stake-summary a.bg-white,
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-content button.bg-white,
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content :is(.bg-yellow-300,.bg-yellow-400,.bg-blue-400),
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content .bg-\[\#fdcd35\] {
+  background: var(--portal-gold);
+  color: #241831;
+  border-color: #241831;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content :is(.bg-blue-400,.bg-yellow-300,.bg-yellow-400) .text-black {
+  color: #241831;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content h1.bg-white {
+  background: var(--portal-raised);
+  color: var(--portal-ink);
+  border-color: var(--portal-line);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content button:is(.bg-red-500,.bg-red-400) {
+  background: #ae383a;
+  color: #fff;
+  border-color: var(--portal-line);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content input {
+  background: var(--portal-raised);
+  color: var(--portal-ink);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content input::placeholder { color: var(--portal-muted); }
+body:has(.portal-theme-toggle[data-theme="dark"]) .market-content :is(button.bg-blue-400,a.bg-yellow-400):hover,
+body:has(.portal-theme-toggle[data-theme="dark"]) .stake-content :is(a.bg-white,button.bg-white):hover { background: #fff09a; }
+
+body:has(.portal-theme-toggle[data-theme="dark"]) .quantity-dialog {
+  background: var(--portal-panel);
+  border-color: var(--portal-line);
+  color: var(--portal-ink);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .quantity-dialog > button { color: var(--portal-ink); }
+body:has(.portal-theme-toggle[data-theme="dark"]) .swal2-popup {
+  background: var(--portal-panel) !important;
+  color: var(--portal-ink) !important;
+  border-color: var(--portal-line) !important;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .swal2-popup :is(.swal2-title,.swal2-html-container) {
+  color: var(--portal-ink);
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .swal2-confirm {
+  background: var(--portal-gold) !important;
+  color: #241831 !important;
+}
+body:has(.portal-theme-toggle[data-theme="dark"]) .swal2-popup :is(.swal2-input,.swal2-textarea,.swal2-select) {
+  background: var(--portal-raised);
+  color: var(--portal-ink);
+}

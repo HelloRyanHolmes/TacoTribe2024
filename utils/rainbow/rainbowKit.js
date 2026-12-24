@@ -1,5 +1,6 @@
 "use client";
 import React, { createContext, useContext } from "react";
+import { usePortalTheme } from "../../components/PortalThemeToggle";
 import "@rainbow-me/rainbowkit/styles.css";
 import { getDefaultWallets, RainbowKitProvider } from "@rainbow-me/rainbowkit";
 import { connectorsForWallets, darkTheme } from '@rainbow-me/rainbowkit';
@@ -46,12 +47,14 @@ const wagmiConfig = createConfig({
 });
 
 
+const portalWalletTheme = darkTheme({ accentColor: "#ffda39", accentColorForeground: "#241831", borderRadius: "large", overlayBlur: "small" });
 const Rainbow = ({ children }) => {
+  const { dark } = usePortalTheme();
   return (
     <WagmiConfig config={wagmiConfig}>
       {/* Provide the wallet ID through context */}
 
-      <RainbowKitProvider coolMode chains={chains}>
+      <RainbowKitProvider coolMode chains={chains} theme={dark ? portalWalletTheme : undefined}>
         {children}
       </RainbowKitProvider>
 
