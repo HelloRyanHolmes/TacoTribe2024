@@ -42,7 +42,7 @@ for(const [kind,expect] of Object.entries(examples)){
    assert.ok(p.description.includes("[Stake your Tacos and claim your GUAC](https://dapps.tacotribe.shop/stake)"))
    assert.ok(p.description.includes(hash))
    assert.equal(p.image,undefined)
-   assert.equal(p.thumbnail.url,kind==="single"?"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/2":"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/94")
+   assert.equal(p.thumbnail.url,kind==="single"?"https://dapps.tacotribe.shop/api/discord-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/2":"https://dapps.tacotribe.shop/api/discord-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/94")
    assert.equal((await verifyListing(hash,rpc,block-1,32,productionCutoff)).status,"ignored")
    assert.equal((await verifyListing(hash,rpc,block-1,32,0)).status,"ignored")
    assert.equal((await verifyListing(hash,rpc,productionCutoff,32,block-1)).status,"verified")

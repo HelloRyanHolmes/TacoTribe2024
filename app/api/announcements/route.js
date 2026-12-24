@@ -1,3 +1,4 @@
+import { warmDiscordArt } from "../../../utils/discordMedia.mjs"
 import { get, put, BlobPreconditionFailedError } from "@vercel/blob"
 import { ORIGIN, isHash, verifyListing, dispatchListing, sendDiscord, makeHintGuard } from "../../../utils/discordAnnouncements.mjs"
 
@@ -35,6 +36,7 @@ async function rpc(method,params){
 }
 
 export async function POST(request){
+  const started=Date.now()
   const storeWebhook=process.env.DISCORD_GUAC_STORE_WEBHOOK
   const claimsWebhook=process.env.DISCORD_GUAC_CLAIMS_WEBHOOK
   const cutoff=value=>/^[1-9][0-9]{0,14}$/.test(value||"")?Number(value):0
@@ -67,7 +69,12 @@ export async function POST(request){
       const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation,ticketActivation)
       if (result.status!=="verified") return result.status
       const webhook=result.listing.kind==="claim"?claimsWebhook:storeWebhook
-      const dispatch=await dispatchListing(result.listing,store,payload=>sendDiscord(webhook,payload))
+      const dispatch=await dispatchListing(result.listing,store,async payload=>{
+        // Keep at least ten seconds of the function budget free for posting
+        // and recording the result. Never turn a slow image into a failed alert.
+        await warmDiscordArt(payload,Math.min(1500,Math.max(0,20000-(Date.now()-started))))
+        return sendDiscord(webhook,payload)
+      })
       return dispatch.status
     })
     return reply(status,status==="pending"?202:200)

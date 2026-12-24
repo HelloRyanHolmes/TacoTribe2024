@@ -43,7 +43,7 @@ for(const [kind,expected] of Object.entries(cases)){
     {name:"Tickets remaining",value:expected.remaining,inline:true}
   ])
   assert.equal(e.image,undefined)
-  assert.equal(e.thumbnail.url,"https://dapps.tacotribe.shop/api/nft-art/"+expected.collection+"/"+expected.id)
+  assert.equal(e.thumbnail.url,"https://dapps.tacotribe.shop/api/discord-art/"+expected.collection+"/"+expected.id)
   assert.ok(e.description.includes("[Enter the raffle](https://dapps.tacotribe.shop/raffle)"))
   assert.ok(e.description.includes(hash))
   assert.ok(!JSON.stringify(p).includes(buyer))

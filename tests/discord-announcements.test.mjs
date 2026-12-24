@@ -45,7 +45,7 @@ test("verified Mini Mart and raffle build safe embeds with canonical fields",asy
     assert.match(p.embeds[0].fields.at(-1).value,/ \| \[OpenSea\]/)
     assert.ok(!/[\x00-\x1f\x7f\ufffd]/.test(JSON.stringify(p)))
     assert.ok(JSON.stringify(p).includes("120.0 GUAC"))
-    assert.ok(JSON.stringify(p).includes("/api/nft-art/"))
+    assert.ok(JSON.stringify(p).includes("/api/discord-art/"))
     assert.ok(!JSON.stringify(p).includes("not-trusted"))
     if(!market)assert.ok(JSON.stringify(p).includes("Total tickets"))
   }

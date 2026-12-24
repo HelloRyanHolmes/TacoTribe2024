@@ -83,7 +83,7 @@ export default function Navbar() {
 
     return (<>
         {openNav && <div onClick={event => { if (event.target.closest("a")) setOpenNav(false) }} className="phone-menu bg-yellow-400"><nav aria-label="Site navigation">
-            <NavButton upImage={homeBtnUp} downImage={homeBtnDown} link={'https://www.nft.tacotribe.shop'} />
+            <NavButton upImage={homeBtnUp} downImage={homeBtnDown} link={'https://nft.tacotribe.shop'} />
             <NavButton upImage={tacoBtnUp} downImage={tacoBtnDown} selected={params == "/" ? true : false} link={'/'} />
             <NavButton upImage={pixelTacoBtnUp} downImage={pixelTacoBtnDown} selected={params == "/pixelTaco" ? true : false} link={"/pixelTaco"} />
             {/* <NavButton upImage={sauceUp} downImage={sauceDown} selected={params == "/sauce" ? true : false} link={"/sauce"} /> */}
@@ -105,7 +105,7 @@ export default function Navbar() {
             </div>
 
             <div className="w-fit max-[1200px]:hidden flex flex-row items-center justify-center gap-5 max-[1060px]:gap-2 max-lg:gap-1">
-                <NavButton upImage={homeBtnUp} downImage={homeBtnDown} link={'https://www.nft.tacotribe.shop'} />
+                <NavButton upImage={homeBtnUp} downImage={homeBtnDown} link={'https://nft.tacotribe.shop'} />
                 <NavButton upImage={tacoBtnUp} downImage={tacoBtnDown} selected={params == "/" ? true : false} link={'/'} />
                 <NavButton upImage={pixelTacoBtnUp} downImage={pixelTacoBtnDown} selected={params == "/pixelTaco" ? true : false} link={"/pixelTaco"} />
                 {/* <NavButton upImage={sauceUp} downImage={sauceDown} selected={params == "/sauce" ? true : false} link={"/sauce"} /> */}

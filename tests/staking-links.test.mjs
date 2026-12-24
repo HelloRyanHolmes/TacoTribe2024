@@ -19,3 +19,14 @@ test("unknown collection and invalid token IDs produce no link",()=>{
   assert.equal(stakingCollectionUrl(2),undefined)
   assert.equal(stakingItemUrl(7,"1?x"),undefined)
 })
+
+test("DApp Home and Learn More navigation use the migrated NFT hostname",async()=>{
+  const {readFileSync}=await import("node:fs")
+  for(const path of ["../components/Navbar.jsx","../components/UI/template/stakeTemplate.js","../public/build-a-taco.html"]){
+    const content=readFileSync(new URL(path,import.meta.url),"utf8")
+    assert.ok(!content.includes("www.nft.tacotribe.shop"))
+    assert.ok(content.includes("https://nft.tacotribe.shop"))
+  }
+  const stake=readFileSync(new URL("../components/UI/template/stakeTemplate.js",import.meta.url),"utf8")
+  assert.ok(stake.includes("https://nft.tacotribe.shop/perks/#section2"))
+})

@@ -251,7 +251,7 @@ function claimEmbed(l){
       {name:"GUAC received",value:amount+" GUAC",inline:true},
       {name:"NFTs included",value:String(l.count),inline:true}
     ],
-    thumbnail:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+(one?l.id:l.representativeId)},
+    thumbnail:{url:ORIGIN+"/api/discord-art/"+l.collection+"/"+(one?l.id:l.representativeId)},
     footer:{text:"Taco Tribe - confirmed on Polygon"}
   }]}
 }
@@ -342,7 +342,7 @@ function ticketEmbed(l){
   const description=l.name+" #"+l.id+" | Buyer "+wallet+"\n"+
     "[Enter the raffle]("+ORIGIN+"/raffle) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"
   return {allowed_mentions:{parse:[]},embeds:[{title:"Raffle tickets purchased!",url:ORIGIN+"/raffle",color:0xfacc14,description,fields,
-    thumbnail:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+l.id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
+    thumbnail:{url:ORIGIN+"/api/discord-art/"+l.collection+"/"+l.id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
 }
 
 export function announcement(listing) {
@@ -361,7 +361,7 @@ export function announcement(listing) {
   fields.push({name:"Collection contract",value:"\`"+collection+"\`"},
     {name:"Links",value:"[View "+(market?"Mini Mart":"raffle")+"]("+url+") | [OpenSea](https://opensea.io/item/polygon/"+collection+"/"+id+") | [PolygonScan](https://polygonscan.com/tx/"+hash+")"})
   return {allowed_mentions:{parse:[]},embeds:[{title,url,color:0xfacc14,fields,
-    image:{url:ORIGIN+"/api/nft-art/"+collection+"/"+id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
+    image:{url:ORIGIN+"/api/discord-art/"+collection+"/"+id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
 }
 
 // CAS is required both when creating and when claiming a pending record.
