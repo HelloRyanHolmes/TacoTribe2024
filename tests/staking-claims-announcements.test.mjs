@@ -28,6 +28,7 @@ for(const [kind,expect] of Object.entries(examples)){
    assert.equal(result.status,"verified")
    assert.equal(result.listing.amount,expect.amount);assert.equal(result.listing.count,expect.count)
    assert.equal(result.listing.id,expect.id)
+   assert.equal(result.listing.representativeId,kind==='all'?'94':undefined)
    const embed=announcement(result.listing)
    assert.deepEqual(embed.allowed_mentions,{parse:[]})
    const p=embed.embeds[0]
@@ -38,7 +39,7 @@ for(const [kind,expect] of Object.entries(examples)){
    assert.ok(!JSON.stringify(embed).includes(expect.full))
    assert.ok(p.fields[4].value.includes("[Stake your Tacos and claim your GUAC](https://dapps.tacotribe.shop/stake)"))
    assert.ok(p.fields[4].value.includes(hash))
-   assert.equal(p.image.url,kind==="single"?"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/2":"https://dapps.tacotribe.shop/art/ui/guac-claims-coin.png")
+   assert.equal(p.image.url,kind==="single"?"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/2":"https://dapps.tacotribe.shop/api/nft-art/0x4c4b675bfc5e9c5afd3af683366e627cb527626c/94")
    assert.equal((await verifyListing(hash,rpc,block-1,32,productionCutoff)).status,"ignored")
    assert.equal((await verifyListing(hash,rpc,block-1,32,0)).status,"ignored")
    assert.equal((await verifyListing(hash,rpc,productionCutoff,32,block-1)).status,"verified")

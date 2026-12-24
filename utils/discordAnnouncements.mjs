@@ -231,7 +231,7 @@ async function verifyClaim({hash,rpc,tx,receipt,block,head,depth}){
   return {status:"verified",listing:{kind:"claim",hash:hash.toLowerCase(),
     contract:STAKING.toLowerCase(),block,blockHash:receipt.blockHash.toLowerCase(),
     collection,recipient,amount:sum.toString(),count:ids.length,
-    ...(ids.length===1?{id:ids[0]}:{}),name:labels[collection]||"NFT"}}
+    ...(ids.length===1?{id:ids[0]}:{representativeId:ids[0]}),name:labels[collection]||"NFT"}}
 }
 function claimEmbed(l){
   const wallet=l.recipient.slice(0,6)+"..."+l.recipient.slice(-4)
@@ -247,7 +247,7 @@ function claimEmbed(l){
       {name:"Wallet",value:wallet,inline:false},
       {name:"Links",value:"[Stake your Tacos and claim your GUAC]("+ORIGIN+"/stake) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"}
     ],
-    image:{url:one?ORIGIN+"/api/nft-art/"+l.collection+"/"+l.id:ORIGIN+"/art/ui/guac-claims-coin.png"},
+    image:{url:ORIGIN+"/api/nft-art/"+l.collection+"/"+(one?l.id:l.representativeId)},
     footer:{text:"Taco Tribe - confirmed on Polygon"}
   }]}
 }
