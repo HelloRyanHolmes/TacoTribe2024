@@ -331,3 +331,25 @@ body:has(.portal-theme-toggle[data-theme="dark"]) .swal2-popup :is(.swal2-input,
   background: var(--portal-raised);
   color: var(--portal-ink);
 }
+
+
+/* Pearls-style artwork pop, scoped to the opted-in soft-staked NFT links.
+   Transform and shadow don't change card dimensions or push the claim controls. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .stake-art-pop {
+    position: relative;
+    transform-origin: center;
+    transition: transform 300ms ease-in-out, box-shadow 300ms ease-in-out;
+  }
+  .stake-art-pop:hover {
+    z-index: 50;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 2px #fff, 0 12px 28px rgba(0, 0, 0, .48);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stake-art-pop, .stake-art-pop:hover {
+    transform: none;
+    transition: none;
+  }
+}
