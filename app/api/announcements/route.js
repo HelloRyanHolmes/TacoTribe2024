@@ -35,8 +35,12 @@ async function rpc(method,params){
 }
 
 export async function POST(request){
-  if (!process.env.DISCORD_GUAC_STORE_WEBHOOK || !process.env.ANNOUNCEMENT_POLYGON_RPC ||
-      !/^[1-9][0-9]{0,14}$/.test(process.env.ANNOUNCEMENT_START_BLOCK||"")) return reply("disabled")
+  const storeWebhook=process.env.DISCORD_GUAC_STORE_WEBHOOK
+  const claimsWebhook=process.env.DISCORD_GUAC_CLAIMS_WEBHOOK
+  const cutoff=value=>/^[1-9][0-9]{0,14}$/.test(value||"")?Number(value):0
+  const marketActivation=storeWebhook?cutoff(process.env.ANNOUNCEMENT_START_BLOCK):0
+  const claimsActivation=claimsWebhook?cutoff(process.env.ANNOUNCEMENT_CLAIMS_START_BLOCK):0
+  if (!process.env.ANNOUNCEMENT_POLYGON_RPC || (!marketActivation&&!claimsActivation)) return reply("disabled")
   // Same-origin browser defense, not authentication: any submitted hash is independently
   // verified on chain. Limit volume with production WAF; no client authority or secret.
   if (request.headers.get("origin")!==ORIGIN || (request.headers.get("sec-fetch-site") && request.headers.get("sec-fetch-site")!=="same-origin")) return reply("ignored",403)
@@ -59,9 +63,10 @@ export async function POST(request){
   }catch{return reply("ignored",400)}
   try{
     const status=await guard(hash,async()=>{
-      const result=await verifyListing(hash,rpc,Number(process.env.ANNOUNCEMENT_START_BLOCK))
+      const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation)
       if (result.status!=="verified") return result.status
-      const dispatch=await dispatchListing(result.listing,store,payload=>sendDiscord(process.env.DISCORD_GUAC_STORE_WEBHOOK,payload))
+      const webhook=result.listing.kind==="claim"?claimsWebhook:storeWebhook
+      const dispatch=await dispatchListing(result.listing,store,payload=>sendDiscord(webhook,payload))
       return dispatch.status
     })
     return reply(status,status==="pending"?202:200)

@@ -1,3 +1,4 @@
+import { queueAnnouncement } from "../../../../utils/announcementClient"
 import TokenArt from "./TokenArt";
 import { ethers } from "ethers"
 import Image from "next/image"
@@ -59,7 +60,8 @@ const HardStake = ({ tacoType }) => {
       const contract = await stakingSetup();
       const res = await contract?.claim(tacoType, tokenId);
 
-      await res.wait();
+      const receipt = await res.wait();
+      if (receipt.status === 1) queueAnnouncement(receipt.transactionHash || res.hash);
 
       setLoader(false);
       Swal.fire({
@@ -96,7 +98,8 @@ const HardStake = ({ tacoType }) => {
       })
 
       const res = await contract?.claimAll(tacoType, tokenIds);
-      await res.wait();
+      const receipt = await res.wait();
+      if (receipt.status === 1) queueAnnouncement(receipt.transactionHash || res.hash);
 
       setLoader(false);
       Swal.fire({

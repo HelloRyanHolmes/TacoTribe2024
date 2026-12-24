@@ -1,3 +1,4 @@
+import { queueAnnouncement } from "../../../../utils/announcementClient"
 import { activeSigner } from "../../../../utils/activeSigner"
 import TokenArt from "./TokenArt";
 import { stakingItemUrl } from "../../../../utils/stakingLinks.mjs";
@@ -66,7 +67,8 @@ const SoftStake = ({ holding, tacoType, onRefresh }) => {
     try {
       const contract = await stakingSetup();
       const res = await contract?.claim(tacoType, tokenId);
-      await res.wait();
+      const receipt = await res.wait();
+      if (receipt.status === 1) queueAnnouncement(receipt.transactionHash || res.hash);
 
       setLoader(false);
       Swal.fire({
@@ -104,7 +106,8 @@ const SoftStake = ({ holding, tacoType, onRefresh }) => {
       })
 
       const res = await contract?.claimAll(tacoType, tokenIds);
-      await res.wait();
+      const receipt = await res.wait();
+      if (receipt.status === 1) queueAnnouncement(receipt.transactionHash || res.hash);
 
       setLoader(false);
       Swal.fire({

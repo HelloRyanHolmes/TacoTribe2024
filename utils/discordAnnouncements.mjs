@@ -3,6 +3,7 @@ import { ethers } from "ethers"
 export const ORIGIN = "https://dapps.tacotribe.shop"
 export const MARKET = "0x9c998aE8f5D156B54163990DDcfE97da242A499B"
 export const GUAC = "0x6FE947Ffd91aE3A7C8a6090B692cA2BDeCD30269"
+export const STAKING = "0x3Dc1642f53EE8546D2908ecD0D6A31e961f71E3D"
 export const RAFFLE = "0xB55fe6F51E47a691173879A7d47d4F71Ec80a73B"
 export const isHash = v => typeof v === "string" && /^0x[a-f0-9]{64}$/i.test(v)
 const same = (a,b) => typeof a === "string" && typeof b === "string" && a.toLowerCase() === b.toLowerCase()
@@ -19,7 +20,9 @@ const iface = new ethers.utils.Interface([
   "function fetchEndedRaffles() view returns (tuple(address,uint256,address)[])",
   "function endRaffleIndex() view returns (uint256)",
   "function ownerOf(uint256) view returns (address)",
-  "function name() view returns (string)"
+  "function name() view returns (string)",
+  "function claim(uint256,uint256)",
+  "function claimAll(uint256,uint256[])"
 ])
 const labels = Object.fromEntries(Object.entries({
   "0x47faE0155F418F7355b1ca8e46589811C272a7a8":"Taco Tribe",
@@ -32,13 +35,25 @@ const labels = Object.fromEntries(Object.entries({
   "0x257963e33fdA191C648704F19c9d23AEFE706855":"Taco Sauce",
   "0x76840d45545c525be93576864288a7e2800144c7":"Pearls"
 }).map(([k,v])=>[k.toLowerCase(),v]))
+const stakingCollections={
+  0:"0x47fae0155f418f7355b1ca8e46589811c272a7a8",
+  1:"0x0c0c19675311323ebb19c44318ce00d53ff65982",
+  3:"0x577efe0525c83d2bf2f8e9efb1e41ba3fcb84c86",
+  4:"0x81c5a21e50f5d1e8ce0008e744285392e07ed982",
+  5:"0xe0620c9f85a8e13f50cda8d8306209b25d027d51",
+  6:"0xadfcde93709670e2fc8501a5631842a43bf7133f",
+  7:"0x4c4b675bfc5e9c5afd3af683366e627cb527626c",
+  8:"0x257963e33fda191c648704f19c9d23aefe706855"
+}
 const done = status => ({status})
 const tag = n => ethers.utils.hexValue(n)
 const finite = v => Number.isSafeInteger(v) && v >= 0
 
 // Only authoritative RPC values are used, never the browser's supplied pricing or metadata.
-export async function verifyListing(hash, rpc, activation, depth=32) {
-  if (!isHash(hash) || !finite(activation) || activation < 1 || !finite(depth) || depth < 12) return done("ignored")
+export async function verifyListing(hash, rpc, activation, depth=32, claimActivation=0) {
+  const marketEnabled=finite(activation)&&activation>0
+  const claimsEnabled=finite(claimActivation)&&claimActivation>0
+  if (!isHash(hash) || (!marketEnabled&&!claimsEnabled) || !finite(depth) || depth < 12) return done("ignored")
   const [chain,tx,receipt,headHex] = await Promise.all([
     rpc("eth_chainId",[]), rpc("eth_getTransactionByHash",[hash]),
     rpc("eth_getTransactionReceipt",[hash]), rpc("eth_blockNumber",[])
@@ -49,7 +64,11 @@ export async function verifyListing(hash, rpc, activation, depth=32) {
       !same(tx.to,receipt.to) || !same(tx.from,receipt.from) || !same(tx.blockHash,receipt.blockHash) ||
       number(tx.blockNumber)!==number(receipt.blockNumber) || number(receipt.status)!==1) return done("ignored")
   const block=number(receipt.blockNumber), head=number(headHex)
-  if (block < activation) return done("ignored")
+  if(same(tx.to,STAKING)){
+    if(!claimsEnabled||block<claimActivation)return done("ignored")
+    return verifyClaim({hash,rpc,tx,receipt,block,head,depth})
+  }
+  if (!marketEnabled||block < activation) return done("ignored")
   const market=same(tx.to,MARKET)
   if (!market && !same(tx.to,RAFFLE)) return done("ignored")
   const data=tx.input || tx.data
@@ -170,7 +189,71 @@ async function verifyCompletion({hash,rpc,tx,receipt,block,market,method,a}) {
     collection,id,cost,recipient,name:await collectionLabel(collection,block,rpc)}}
 }
 
+
+// Only explicit claim methods at the pinned staking contract may announce.
+// Each NFT claim produces a genuine GUAC ERC20 mint from zero to the tx sender.
+// Sum distinct receipt logs with integer arithmetic; never trust the UI estimate.
+async function verifyClaim({hash,rpc,tx,receipt,block,head,depth}){
+  const data=tx.input||tx.data
+  const method=typeof data==="string"&&["claim","claimAll"].find(m=>data.toLowerCase().startsWith(iface.getSighash(m)))
+  if(!method||data.length>131200||!ethers.utils.isAddress(tx.from)||same(tx.from,ethers.constants.AddressZero))return done("ignored")
+  let type,ids
+  try{
+    const args=iface.decodeFunctionData(method,data)
+    if(iface.encodeFunctionData(method,args).toLowerCase()!==data.toLowerCase())return done("ignored")
+    type=args[0].toString()
+    ids=(method==="claimAll"?args[1]:[args[1]]).map(str)
+  }catch{return done("ignored")}
+  const collection=stakingCollections[type]
+  if(!collection||!ids.length||ids.length>2048||new Set(ids).size!==ids.length)return done("ignored")
+  if(head-block+1<depth)return done("pending")
+  const canonical=await rpc("eth_getBlockByNumber",[tag(block),false])
+  if(!canonical||!same(canonical.hash,receipt.blockHash))return done("pending")
+  const recipient=tx.from.toLowerCase()
+  const logs=(receipt.logs||[]).filter(log=>same(log.address,GUAC)&&Array.isArray(log.topics)&&same(log.topics[0],transferTopic))
+  if(logs.length!==ids.length)return done("ignored")
+  let sum=ethers.constants.Zero
+  const indices=new Set()
+  try{
+    for(const log of logs){
+      if(log.topics.length!==3||!same(log.topics[1],addressTopic(ethers.constants.AddressZero))||
+         !same(log.topics[2],addressTopic(recipient))||!/^0x[0-9a-f]{64}$/i.test(log.data)||
+         !validLog(log,receipt)||!/^0x[0-9a-f]+$/i.test(log.logIndex))return done("ignored")
+      const index=number(log.logIndex)
+      if(indices.has(index))return done("ignored")
+      indices.add(index)
+      sum=sum.add(ethers.BigNumber.from(log.data))
+    }
+  }catch{return done("ignored")}
+  if(sum.isZero()||sum.gt(ethers.constants.MaxUint256))return done("ignored")
+  const check=await rpc("eth_getBlockByNumber",[tag(block),false])
+  if(!check||!same(check.hash,receipt.blockHash))return done("pending")
+  return {status:"verified",listing:{kind:"claim",hash:hash.toLowerCase(),
+    contract:STAKING.toLowerCase(),block,blockHash:receipt.blockHash.toLowerCase(),
+    collection,recipient,amount:sum.toString(),count:ids.length,
+    ...(ids.length===1?{id:ids[0]}:{}),name:labels[collection]||"NFT"}}
+}
+function claimEmbed(l){
+  const wallet=l.recipient.slice(0,6)+"..."+l.recipient.slice(-4)
+  const one=l.count===1
+  const [whole,fraction]=ethers.utils.formatEther(l.amount).split(".")
+  const amount=whole.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction==="0"?"":"."+fraction)
+  return {allowed_mentions:{parse:[]},embeds:[{
+    title:"GUAC claimed!",url:ORIGIN+"/stake",color:0x66bb55,
+    fields:[
+      {name:"GUAC received",value:amount+" GUAC",inline:false},
+      {name:"Collection",value:l.name+(one?" #"+l.id:""),inline:true},
+      {name:"NFTs included",value:String(l.count),inline:true},
+      {name:"Wallet",value:wallet,inline:false},
+      {name:"Links",value:"[Stake your Tacos and claim your GUAC]("+ORIGIN+"/stake) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")"}
+    ],
+    image:{url:one?ORIGIN+"/api/nft-art/"+l.collection+"/"+l.id:ORIGIN+"/art/ui/guac-claims-coin.png"},
+    footer:{text:"Taco Tribe - confirmed on Polygon"}
+  }]}
+}
+
 export function announcement(listing) {
+  if(listing.kind==="claim")return claimEmbed(listing)
   const {market,collection,id,cost,total,limit,hash}=listing
   const url=ORIGIN+(market?"/minimart":"/raffle")
   const title=listing.kind==="winner"?"Taco Tribe raffle winner":listing.kind==="purchase"?"Mini Mart NFT sold":(market?"New Mini Mart listing":"New Taco Tribe raffle")
