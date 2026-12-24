@@ -63,8 +63,8 @@ export default function StakeTemplate({ tacoType }) {
         <CollectionPortrait type={tacoType} name={nameArr[tacoType]} />
         <div className="flex flex-col max-md:text-center max-md:items-center gap-2 h-fit w-full md:w-[80%] mx-auto my-auto">
           <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >{nameArr[tacoType]}</h2></div>
-          <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >Available Tacos: {loading || current.error ? "..." : balance}</h2></div>
-          <div className="w-fit py-1 text-lime-900 text-xl md:text-3xl"><h2 >Stake your Tacos and earn {reward} $GUAC per Taco</h2></div>
+          <div className="bg-white rounded-full w-full px-4 py-2 shadow shadow-black/20 text-black text-xl"><h2 >Available NFTs: {loading || current.error ? "..." : balance}</h2></div>
+          <div className="w-fit py-1 text-lime-900 text-xl md:text-3xl"><h2 >Stake your NFTs and earn {reward} $GUAC per NFT</h2></div>
           <div className="flex flex-wrap gap-2 max-md:justify-center">
             <a className="bg-white rounded-full px-4 py-1 shadow shadow-black/20 text-black hover:bg-white/80" href="https://www.nft.tacotribe.shop/perks/#section2">Learn More</a>
             {stakingCollectionUrl(tacoType) && <a className="bg-white rounded-full px-4 py-1 shadow shadow-black/20 text-black hover:bg-white/80 inline-flex items-center gap-1.5"
