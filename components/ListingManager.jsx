@@ -155,7 +155,7 @@ export default function ListingManager({account, market, contributor, owner}) {
     catch {
       throw Error("Confirmation unavailable. Check the transaction on PolygonScan and refresh before retrying.")
     }
-    if (receipt.status === 1 && (method === "setMinimartItem" || method === "setRaffleItem")) queueAnnouncement(tx.hash)
+    if (receipt.status === 1 && (method === "setMinimartItem" || method === "setRaffleItem" || method === "declareWinner")) queueAnnouncement(receipt.transactionHash || tx.hash)
     if (!live.current) return
     if (!receipt.status) throw Error("Transaction failed. Check the receipt.")
     setPending(false)

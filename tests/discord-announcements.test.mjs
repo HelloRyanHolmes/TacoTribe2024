@@ -8,6 +8,7 @@ const iface=new ethers.utils.Interface([
   "function setMinimartItem(address,uint256,uint256)",
   "function setRaffleItem(uint256,address,uint256,string,uint256,uint256,uint256)",
   "function owner() view returns (address)",
+  "function name() view returns (string)",
   "function fetchData() view returns (tuple(address,uint256,address,uint256)[])",
   "function fetchActiveRaffles() view returns (tuple(address,uint256,uint256,uint256,uint256,uint256,uint256,uint256,string,tuple(address,uint256)[])[])"
 ])
@@ -26,6 +27,7 @@ function fixture(market=true,changes={}){
     if(method==="eth_call"){
       const method=iface.getFunction(params[0].data.slice(0,10)).name
       if(method==="owner")return iface.encodeFunctionResult(method,[changes.owner||owner])
+      if(method==="name")return iface.encodeFunctionResult(method,[changes.name||"NFT"])
       const rows=params[1]==="0x63"?(changes.before?[row]:[]):params[1]==="0x64"&&changes.noAfter?[]:params[1]!=="0x64"&&changes.noCurrent?[]:[row]
       return iface.encodeFunctionResult(method,[rows])
     }
@@ -126,4 +128,13 @@ test("per-instance hash guard coalesces, caches, limits concurrency and burst",a
   assert.equal(await guard("0x"+"77".repeat(32),async()=>{sends++;return "pending"}),"pending")
   assert.equal(sends,3)
   assert.equal(await guard("0x"+"77".repeat(32),work),"pending");assert.equal(sends,3)
+})
+test("third-party collection names come from bounded on-chain strings and cannot mention users",async()=>{
+  for (const [candidate,expected] of [["Pearls","Pearls"],["@everyone","NFT"],["[Fake](https://example.test)","NFT"],["X".repeat(61),"NFT"]]){
+    const r=await verifyListing(hash,fixture(true,{name:candidate}),90)
+    assert.equal(r.listing.name,expected)
+    const p=announcement(r.listing)
+    assert.equal(p.embeds[0].fields[0].value,expected+" #42")
+    assert.deepEqual(p.allowed_mentions,{parse:[]})
+  }
 })

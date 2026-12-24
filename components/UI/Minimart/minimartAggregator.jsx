@@ -1,3 +1,4 @@
+import { queueAnnouncement } from "../../../utils/announcementClient"
 import { activeSigner } from "../../../utils/activeSigner"
 import CollectionArt from "../CollectionArt";
 import MinimartHolding from "./minimartHolding";
@@ -105,7 +106,8 @@ export default function MinimartAggregator() {
       const contract = await minimartContractSetup();
       const resp = await contract.buyMinimartItem(ethers.utils.parseEther(String(price)), index);
 
-      await resp.wait().then(() => {
+      await resp.wait().then((receipt) => {
+        if (receipt.status === 1) queueAnnouncement(receipt.transactionHash || resp.hash);
         Swal.fire({
           icon: "success",
           title: "Item Bought",
