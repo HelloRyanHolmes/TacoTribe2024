@@ -43,7 +43,8 @@ export async function POST(request){
   const marketActivation=storeWebhook?cutoff(process.env.ANNOUNCEMENT_START_BLOCK):0
   const claimsActivation=claimsWebhook?cutoff(process.env.ANNOUNCEMENT_CLAIMS_START_BLOCK):0
   const ticketActivation=storeWebhook?cutoff(process.env.ANNOUNCEMENT_TICKETS_START_BLOCK):0
-  if (!process.env.ANNOUNCEMENT_POLYGON_RPC || (!marketActivation&&!claimsActivation&&!ticketActivation)) return reply("disabled")
+  const stakeActivation=claimsWebhook?cutoff(process.env.ANNOUNCEMENT_STAKES_START_BLOCK):0
+  if (!process.env.ANNOUNCEMENT_POLYGON_RPC || (!marketActivation&&!claimsActivation&&!ticketActivation&&!stakeActivation)) return reply("disabled")
   // Same-origin browser defense, not authentication: any submitted hash is independently
   // verified on chain. Limit volume with production WAF; no client authority or secret.
   if (request.headers.get("origin")!==ORIGIN || (request.headers.get("sec-fetch-site") && request.headers.get("sec-fetch-site")!=="same-origin")) return reply("ignored",403)
@@ -66,9 +67,9 @@ export async function POST(request){
   }catch{return reply("ignored",400)}
   try{
     const status=await guard(hash,async()=>{
-      const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation,ticketActivation)
+      const result=await verifyListing(hash,rpc,marketActivation,32,claimsActivation,ticketActivation,stakeActivation)
       if (result.status!=="verified") return result.status
-      const webhook=result.listing.kind==="claim"?claimsWebhook:storeWebhook
+      const webhook=["claim","stake"].includes(result.listing.kind)?claimsWebhook:storeWebhook
       const dispatch=await dispatchListing(result.listing,store,async payload=>{
         // Keep at least ten seconds of the function budget free for posting
         // and recording the result. Never turn a slow image into a failed alert.

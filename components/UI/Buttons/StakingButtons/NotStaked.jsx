@@ -1,4 +1,5 @@
 import { activeSigner } from "../../../../utils/activeSigner"
+import { queueAnnouncement } from "../../../../utils/announcementClient"
 import TokenArt from "./TokenArt";
 import { stakingItemUrl } from "../../../../utils/stakingLinks.mjs";
 import { ethers } from "ethers";
@@ -62,7 +63,8 @@ export default function NotStaked({ holding, tacoType, onRefresh }) {
     try {
       const contract = await stakingSetup();
       const res = await contract?.softStake(tacoType, tokenId);
-      await res.wait();
+      const receipt=await res.wait();
+      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
       Swal.fire({
         title: 'Soft Staked!',
         text: 'NFT was Soft Staked!',
@@ -129,7 +131,8 @@ export default function NotStaked({ holding, tacoType, onRefresh }) {
         tokenIds.push(tokenId);
       })
       const res = await contract?.softStakeAll(tacoType, tokenIds);
-      await res.wait();
+      const receipt=await res.wait();
+      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
       Swal.fire({
         title: 'Soft Staked!',
         text: 'NFTs were Soft Staked',

@@ -1,4 +1,5 @@
 import { ethers } from "ethers"
+import { stakingMethod, verifyStake } from "./stakingAlerts.mjs"
 
 export const ORIGIN = "https://dapps.tacotribe.shop"
 export const MARKET = "0x9c998aE8f5D156B54163990DDcfE97da242A499B"
@@ -51,11 +52,12 @@ const tag = n => ethers.utils.hexValue(n)
 const finite = v => Number.isSafeInteger(v) && v >= 0
 
 // Only authoritative RPC values are used, never the browser's supplied pricing or metadata.
-export async function verifyListing(hash, rpc, activation, depth=32, claimActivation=0, ticketActivation=0) {
+export async function verifyListing(hash, rpc, activation, depth=32, claimActivation=0, ticketActivation=0, stakeActivation=0) {
   const marketEnabled=finite(activation)&&activation>0
   const claimsEnabled=finite(claimActivation)&&claimActivation>0
   const ticketsEnabled=finite(ticketActivation)&&ticketActivation>0
-  if (!isHash(hash) || (!marketEnabled&&!claimsEnabled&&!ticketsEnabled) || !finite(depth) || depth < 12) return done("ignored")
+  const stakesEnabled=finite(stakeActivation)&&stakeActivation>0
+  if (!isHash(hash) || (!marketEnabled&&!claimsEnabled&&!ticketsEnabled&&!stakesEnabled) || !finite(depth) || depth < 12) return done("ignored")
   const [chain,tx,receipt,headHex] = await Promise.all([
     rpc("eth_chainId",[]), rpc("eth_getTransactionByHash",[hash]),
     rpc("eth_getTransactionReceipt",[hash]), rpc("eth_blockNumber",[])
@@ -67,6 +69,10 @@ export async function verifyListing(hash, rpc, activation, depth=32, claimActiva
       number(tx.blockNumber)!==number(receipt.blockNumber) || number(receipt.status)!==1) return done("ignored")
   const block=number(receipt.blockNumber), head=number(headHex)
   if(same(tx.to,STAKING)){
+    if(stakingMethod(tx.input||tx.data)){
+      if(!stakesEnabled||block<stakeActivation)return done("ignored")
+      return verifyStake({hash,rpc,tx,receipt,block,head,depth,collections:stakingCollections,labels})
+    }
     if(!claimsEnabled||block<claimActivation)return done("ignored")
     return verifyClaim({hash,rpc,tx,receipt,block,head,depth})
   }
@@ -345,7 +351,19 @@ function ticketEmbed(l){
     thumbnail:{url:ORIGIN+"/api/discord-art/"+l.collection+"/"+l.id},footer:{text:"Taco Tribe - confirmed on Polygon"}}]}
 }
 
+function stakeEmbed(l){
+  const wallet=l.recipient.slice(0,6)+"..."+l.recipient.slice(-4)
+  return {allowed_mentions:{parse:[]},embeds:[{
+    title:l.count===1?"NFT staked!":"NFTs staked!",url:ORIGIN+"/stake",color:0x66bb55,
+    description:l.name+(l.count===1?" #"+l.representativeId:"")+" | "+l.count+" NFT"+(l.count===1?"":"s")+"\n"+
+      "Wallet: ["+wallet+"](https://polygonscan.com/address/"+l.recipient+")\n"+
+      "[Stake your NFTs]("+ORIGIN+"/stake) | [PolygonScan](https://polygonscan.com/tx/"+l.hash+")",
+    thumbnail:{url:ORIGIN+"/api/discord-art/"+l.collection+"/"+l.representativeId},
+    footer:{text:"Taco Tribe - confirmed on Polygon"}
+  }]}
+}
 export function announcement(listing) {
+  if(listing.kind==="stake")return stakeEmbed(listing)
   if(listing.kind==="tickets")return ticketEmbed(listing)
   if(listing.kind==="claim")return claimEmbed(listing)
   const {market,collection,id,cost,total,limit,hash}=listing
